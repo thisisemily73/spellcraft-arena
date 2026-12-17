@@ -1,3 +1,14 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Python
+__pycache__/
+.venv/
+
+# Secrets
+.env
+*.key
+
+# OS
+.DS_Store
