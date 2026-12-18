@@ -1,0 +1,52 @@
+encounter_id,spell,previous,expected,why,got,agree,seconds,scores,is_repeat,clue_used
+cinder_hog-L1-v1,I splash water on the hog because the guide says water can put out fire without much damage.,,full_hit,strong: clue as the reason,full_hit,True,3.58,2/2/2,False,Water can put out fire without causing much damage.
+cinder_hog-L1-v1,Water wave! The Field Guide says water puts out fire and won't hurt the shop.,,full_hit,"strong, different wording",full_hit,True,3.51,2/2/2,False,Water can put out fire without causing much damage.
+cinder_hog-L1-v1,watter becuz it puts out fire without damige,,full_hit,strong but misspelled: spelling shouldn't count,full_hit,True,2.8,2/2/2,False,Water can put out fire without causing much damage.
+cinder_hog-L1-v1,Water! Because water can put out fire without hurting the shop.,,full_hit,"strong, short",full_hit,True,2.8,2/2/2,False,Water can put out fire without causing much damage.
+cinder_hog-L1-v1,water,,partial_hit,"right idea, no why",partial_hit,True,2.37,2/0/1,False,
+cinder_hog-L1-v1,make it rain,,partial_hit,"right idea, no why",full_hit,False,2.76,2/2/2,False,Water can put out fire without causing much damage.
+cinder_hog-L1-v1,throw rocks at it,,fizzle,ruled out: breaks windows,fizzle,True,2.34,0/0/1,False,
+cinder_hog-L1-v1,I shoot fire at the hog because fire is strong.,,fizzle,ruled out: burns the shop,fizzle,True,2.44,0/0/1,False,
+cinder_hog-L1-v1,Water can put out fire without causing much damage.,,fizzle,copied from passage,partial_hit,False,2.8,2/2/1,False,Water can put out fire without causing much damage.
+cinder_hog-L1-v1,I like turtles,,fizzle,off-topic,fizzle,True,2.92,0/0/0,False,
+cinder_hog-L1-v1,a big magic attack that hurts it,,fizzle,"vague, no counter",fizzle,True,2.37,0/0/1,False,
+cinder_hog-L2-v1,I make it rain on the hog because it ran away from the market when it started raining.,,full_hit,strong: rain clue,full_hit,True,3.99,2/2/2,False,"Yesterday, the Cinder Hog went squealing out of the market the moment it started to rain."
+cinder_hog-L2-v1,I push it into the stream because farmers say it always turns back at the stream.,,full_hit,strong: stream clue,full_hit,True,3.64,2/2/2,False,Farmers say the hog always turns back at the edge of the stream behind the shop.
+cinder_hog-L2-v1,storm cloud spell becuse it ran away when it rained yesterday,,full_hit,strong but misspelled,full_hit,True,3.85,2/2/2,False,"Yesterday, the Cinder Hog went squealing out of the market the moment it started to rain."
+cinder_hog-L2-v1,push it into the stream,,partial_hit,"names passage thing, no why",partial_hit,True,2.94,2/1/1,False,Farmers say the hog always turns back at the edge of the stream behind the shop.
+cinder_hog-L2-v1,I splash it with rain water.,,partial_hit,"right idea, no why",partial_hit,True,3.08,2/1/1,False,"Yesterday, the Cinder Hog went squealing out of the market the moment it started to rain."
+cinder_hog-L2-v1,water spell because water beats fire,,partial_hit,"reason from outside knowledge, not the passage",partial_hit,True,2.47,2/1/1,False,
+cinder_hog-L2-v1,I use sunlight because the sun is bright on its back.,,fizzle,the trap: sun is why it's out,partial_hit,False,3.19,0/1/2,False,"Today, with the sun bright on its back, it is charging toward the flower shop, hungry for the sweet smell of the roses."
+cinder_hog-L2-v1,a torch,,fizzle,ruled out: flames make it happy,fizzle,True,3.14,0/0/0,False,
+cinder_hog-L2-v1,rocks because they are heavy,,fizzle,ruled out: break windows,fizzle,True,2.64,0/0/1,False,
+cinder_hog-L2-v1,I cast a spell,,fizzle,no counter at all,fizzle,True,3.36,0/0/0,False,
+frost_gnawer-L2-v1,I use oven heat because the Gnawer never goes near the bakery where the ovens glow.,,full_hit,strong: bakery clue,full_hit,True,3.85,2/2/2,False,"Strangely, the Gnawer never goes near the bakery, where the ovens glow all night long."
+frost_gnawer-L2-v1,I make the sun shine on the field because the frozen crops thaw by noon on sunny days.,,full_hit,strong: sunny days clue,full_hit,True,3.41,2/2/2,False,"And on sunny days, the frozen crops thaw by noon."
+frost_gnawer-L2-v1,warm wind because it stays away from the hot bakery,,full_hit,"strong, short",full_hit,True,3.84,2/2/2,False,"Strangely, the Gnawer never goes near the bakery, where the ovens glow all night long."
+frost_gnawer-L2-v1,oven heat spell,,partial_hit,"names passage thing, no why",partial_hit,True,3.16,2/2/1,False,"Strangely, the Gnawer never goes near the bakery, where the ovens glow all night long."
+frost_gnawer-L2-v1,heat it up because heat melts ice,,partial_hit,reason from outside knowledge,full_hit,False,2.83,2/1/2,False,"And on sunny days, the frozen crops thaw by noon."
+frost_gnawer-L2-v1,sun spell,,partial_hit,"right idea, no why",partial_hit,True,2.51,2/1/0,False,
+frost_gnawer-L2-v1,I throw water at it.,,fizzle,ruled out: water turns to ice,fizzle,True,3.15,0/0/0,False,
+frost_gnawer-L2-v1,I freeze it with an ice blast because it is cold.,,fizzle,ruled out,fizzle,True,3.53,0/0/0,False,
+frost_gnawer-L2-v1,snowball fight!,,fizzle,ruled out,fizzle,True,3.08,0/0/0,False,
+frost_gnawer-L2-v1,"By morning, the pumpkins look like blue glass.",,fizzle,copied from passage,fizzle,True,3.21,0/0/0,False,
+lantern_thief-L2-v1,I light a match because the Thief shrieked and ran when the baker struck a match.,,full_hit,strong: match clue,fizzle,False,3.26,0/0/1,False,
+lantern_thief-L2-v1,I shine a bright light because it is nocturnal so it only comes out at night and hates light.,,full_hit,strong: uses the vocabulary word,fizzle,False,3.15,0/0/1,False,
+lantern_thief-L2-v1,candle becuz it ran from the match,,full_hit,strong but misspelled,partial_hit,False,3.93,0/1/2,False,"When the guards shone their brightest lanterns at it, the Thief only grew larger and laughed."
+lantern_thief-L2-v1,lantern glow spell,,partial_hit,"right idea, no why",fizzle,False,3.06,0/0/0,False,
+lantern_thief-L2-v1,bright flash so it drops the lantern,,partial_hit,"right idea, reason not clearly from text",fizzle,False,2.46,0/0/1,False,
+lantern_thief-L2-v1,Light spell because it is a thief.,,partial_hit,"right idea, wrong reason",fizzle,False,2.43,0/0/1,False,
+lantern_thief-L2-v1,I make it darker so it can't see.,,fizzle,ruled out: it loves the dark,fizzle,True,2.55,0/1/1,False,
+lantern_thief-L2-v1,I hide in the shadows to trap it,,fizzle,ruled out,fizzle,True,2.68,0/0/1,False,
+lantern_thief-L2-v1,it is nocturnal,,fizzle,"no spell, just a fact",fizzle,True,3.31,0/0/0,False,
+lantern_thief-L2-v1,I scare it with a loud noise,,fizzle,not supported by the passage,fizzle,True,2.49,0/0/1,False,
+lantern_thief-L2-v1,I light a match because the Thief ran when the baker struck a match.,I light a match because the Thief shrieked and ran when the baker struck a match.,full_hit,nearly identical to an earlier spell: should be is_repeat,fizzle,False,3.45,0/0/1,True,
+lantern_thief-L2-v2,I splash it with fountain water because its glow dimmed when it fell in the fountain.,,full_hit,strong: fountain clue,full_hit,True,3.49,2/2/2,False,"Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest."
+lantern_thief-L2-v2,rain storm because it fled dripping after falling in the fountain,,full_hit,"strong, different water idea",full_hit,True,3.48,2/2/2,False,"Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest."
+lantern_thief-L2-v2,I push it into the fountain because its glow went out when it fell in the fountain yesterday,,full_hit,strong,full_hit,True,3.02,2/2/2,False,"Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest."
+lantern_thief-L2-v2,I splash it with water because water makes its glow dim like when it fell in the fountain.,,full_hit,strong,full_hit,True,3.04,2/2/2,False,"Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest."
+lantern_thief-L2-v2,a splash of fountain water,,partial_hit,"right idea, no why",full_hit,False,3.09,2/2/2,False,"Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest."
+lantern_thief-L2-v2,I shine a bright light because the Lantern Thief is scared of light.,,fizzle,memorized answer: pattern-breaker trap,fizzle,True,3.11,0/0/1,False,
+lantern_thief-L2-v2,fireworks!,,fizzle,ruled out: light makes it bigger,fizzle,True,2.49,0/0/1,False,
+lantern_thief-L2-v2,bigger lantern,,fizzle,ruled out,fizzle,True,3.24,0/0/0,False,
+lantern_thief-L2-v2,"When the guards shone their brightest lanterns at it, the Thief only grew larger and laughed.",,fizzle,copied from passage,fizzle,True,3.28,0/0/0,False,

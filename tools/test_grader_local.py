@@ -15,6 +15,7 @@ Add earlier spells from the same battle to test the repeat check:
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -22,7 +23,7 @@ from pathlib import Path
 import ollama
 
 ROOT = Path(__file__).resolve().parent.parent
-PROMPT_FILE = ROOT / "tools" / "prompts" / "grade_v2.md"
+PROMPT_FILE = ROOT / "tools" / "prompts" / "grade_v3.md"
 DEFAULT_MODEL = "qwen3.5:4b"
 
 
@@ -71,16 +72,38 @@ def result_schema(encounter: dict) -> dict:
     }
 
 
+def words(text: str) -> list:
+    return re.findall(r"[a-z0-9']+", text.lower())
+
+
+def copied_from_passage(spell: str, passage: str) -> bool:
+    """True if the spell is just a sentence (or 6+ word chunk) lifted from the passage with nothing added."""
+    spell_words = words(spell)
+    if len(spell_words) < 4:
+        return False
+    passage_text = " " + " ".join(words(passage)) + " "
+    return (" " + " ".join(spell_words) + " ") in passage_text
+
+
 def fix_math(result: dict) -> list[str]:
     """Small models are shaky at arithmetic, so the code recomputes total and outcome.
     Returns notes about anything it corrected."""
     notes = []
     total = result["counters_weakness"] + result["uses_passage"] + result["complete_thought"]
     outcome = "full_hit" if total >= 5 else "partial_hit" if total >= 3 else "fizzle"
-    # A spell with no "why" can't be a full hit, whatever the model scored.
+    # Game rules the AI can't override:
+    # 1. A spell that doesn't counter the monster can't hurt it.
+    if result["counters_weakness"] == 0 and outcome != "fizzle":
+        outcome = "fizzle"
+        notes.append("doesn't counter the weakness, so it fizzles")
+    # 2. A full hit needs a "why"...
     if outcome == "full_hit" and result["complete_thought"] < 2:
         outcome = "partial_hit"
         notes.append("no 'why' in the spell, so capped at partial_hit")
+    # 3. ...and that why must come from the passage (text evidence is the game's core skill).
+    if outcome == "full_hit" and result["uses_passage"] < 2:
+        outcome = "partial_hit"
+        notes.append("reason isn't taken from the passage, so capped at partial_hit")
     if result.get("auto_fizzle_reason"):
         total, outcome = 0, "fizzle"
     if result["total"] != total:
@@ -112,6 +135,8 @@ def grade(encounter: dict, spell: str, previous: list[str], model: str) -> tuple
     seconds = time.perf_counter() - start
 
     result = json.loads(response.message.content)
+    if copied_from_passage(spell, encounter["passage"]) and not result.get("auto_fizzle_reason"):
+        result["auto_fizzle_reason"] = "copied from the passage"
     notes = fix_math(result)
 
     # A spell can only repeat an earlier one if there were earlier spells.

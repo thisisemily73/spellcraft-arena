@@ -1,0 +1,59 @@
+{
+  "id": "lantern_thief-L2-v1",
+  "monster": "lantern_thief",
+  "focus_skill": "vocabulary",
+  "core_skill": "text_evidence",
+  "standards": [
+    "RI.4.1",
+    "RI.4.4"
+  ],
+  "level": 2,
+  "variant": 1,
+  "pattern_breaker": false,
+  "passage": "The Lantern Thief is nocturnal, which means it sleeps all day and only comes out at night. Each evening it slips through the dark streets and steals another lantern, so the purple forest can creep closer to the village. Only four lanterns are still lit. Last night, the baker struck a match to find her keys. The Thief shrieked, dropped the lantern it was carrying, and scurried away into the shadows.",
+  "task_type": "defeat",
+  "task_prompt": "The Lantern Thief is sneaking toward the last lit lantern in the village square! Write a spell to chase it away. Use the Field Guide to explain why your spell will work.",
+  "accepted_counters": [
+    "light",
+    "sunlight",
+    "sun",
+    "lantern",
+    "glow",
+    "bright",
+    "match",
+    "candle",
+    "fireworks",
+    "flash",
+    "fire"
+  ],
+  "key_clues": [
+    "The Lantern Thief is nocturnal, which means it sleeps all day and only comes out at night.",
+    "The Thief shrieked, dropped the lantern it was carrying, and scurried away into the shadows."
+  ],
+  "ruled_out": [
+    "darkness",
+    "dark",
+    "shadow",
+    "night"
+  ],
+  "spell_effect_map": {
+    "light": "light",
+    "sunlight": "light",
+    "sun": "light",
+    "lantern": "light",
+    "glow": "light",
+    "bright": "light",
+    "flash": "light",
+    "candle": "fire",
+    "match": "fire",
+    "fireworks": "fire",
+    "fire": "fire"
+  },
+  "hints": [
+    "What does the word nocturnal tell you about the Thief?",
+    "Read the last two sentences. What made the Thief run away?"
+  ],
+  "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
+  "status": "draft",
+  "prompt_version": "hand"
+}
