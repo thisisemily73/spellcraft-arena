@@ -22,7 +22,7 @@ from pathlib import Path
 import ollama
 
 ROOT = Path(__file__).resolve().parent.parent
-PROMPT_FILE = ROOT / "tools" / "prompts" / "grade_v1.md"
+PROMPT_FILE = ROOT / "tools" / "prompts" / "grade_v2.md"
 DEFAULT_MODEL = "qwen3.5:4b"
 
 
@@ -77,6 +77,10 @@ def fix_math(result: dict) -> list[str]:
     notes = []
     total = result["counters_weakness"] + result["uses_passage"] + result["complete_thought"]
     outcome = "full_hit" if total >= 5 else "partial_hit" if total >= 3 else "fizzle"
+    # A spell with no "why" can't be a full hit, whatever the model scored.
+    if outcome == "full_hit" and result["complete_thought"] < 2:
+        outcome = "partial_hit"
+        notes.append("no 'why' in the spell, so capped at partial_hit")
     if result.get("auto_fizzle_reason"):
         total, outcome = 0, "fizzle"
     if result["total"] != total:
