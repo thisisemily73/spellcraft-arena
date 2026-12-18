@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/battle/battle_controller.gd" id="1_battle"]
 
@@ -44,6 +44,17 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Style_task"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.22, 0.13, 0.08, 0.88)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="Battle" type="Node3D"]
 script = ExtResource("1_battle")
@@ -110,7 +121,7 @@ show_percentage = false
 anchors_preset = -1
 anchor_left = 0.6
 anchor_right = 1.0
-anchor_bottom = 0.74
+anchor_bottom = 0.64
 offset_left = 8.0
 offset_top = 16.0
 offset_right = -16.0
@@ -135,14 +146,6 @@ theme_override_colors/default_color = Color(0.13, 0.1, 0.08, 1)
 theme_override_font_sizes/normal_font_size = 20
 text = "The passage appears here."
 
-[node name="TaskText" type="Label" parent="UI/FieldGuidePanel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.15, 0.1, 1)
-theme_override_font_sizes/font_size = 18
-text = "The task appears here."
-autowrap_mode = 3
-
 [node name="ReadAloudButton" type="Button" parent="UI/FieldGuidePanel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -152,13 +155,25 @@ text = "Read aloud"
 
 [node name="BottomBar" type="VBoxContainer" parent="UI"]
 anchors_preset = -1
-anchor_top = 0.76
+anchor_top = 0.64
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
 offset_right = -16.0
 offset_bottom = -16.0
 theme_override_constants/separation = 8
+
+[node name="TaskPanel" type="PanelContainer" parent="UI/BottomBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_task")
+
+[node name="TaskText" type="Label" parent="UI/BottomBar/TaskPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
+theme_override_font_sizes/font_size = 20
+text = "The task appears here."
+autowrap_mode = 3
 
 [node name="FeedbackLabel" type="Label" parent="UI/BottomBar"]
 unique_name_in_owner = true
