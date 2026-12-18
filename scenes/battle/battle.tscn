@@ -1,6 +1,6 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://boefohusapb6"]
 
-[ext_resource type="Script" path="res://scripts/battle/battle_controller.gd" id="1_battle"]
+[ext_resource type="Script" uid="uid://brsmhjmn5i6bx" path="res://scripts/battle/battle_controller.gd" id="1_battle"]
 
 [sub_resource type="Environment" id="Env_sky"]
 background_mode = 1
@@ -23,6 +23,12 @@ albedo_color = Color(0.25, 0.5, 0.85, 1)
 [sub_resource type="BoxMesh" id="Mesh_monster"]
 size = Vector3(1.4, 1.4, 1.4)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jcv14"]
+bg_color = Color(0.46034712, 0.46034718, 0.460347, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1v3mx"]
+bg_color = Color(0.6156191, 0.17752355, 0.16910294, 1)
+
 [sub_resource type="StyleBoxFlat" id="Style_guide"]
 content_margin_left = 20.0
 content_margin_top = 16.0
@@ -33,17 +39,6 @@ corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="Style_end"]
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 24.0
-bg_color = Color(0.15, 0.12, 0.22, 0.95)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="Style_task"]
 content_margin_left = 16.0
@@ -56,43 +51,69 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[node name="Battle" type="Node3D"]
+[sub_resource type="StyleBoxFlat" id="Style_end"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.15, 0.12, 0.22, 0.95)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Style_shield"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+bg_color = Color(0.1, 0.16, 0.3, 0.94)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.75, 1, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="Battle" type="Node3D" unique_id=1869135011]
 script = ExtResource("1_battle")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1564200030]
 environment = SubResource("Env_sky")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.9, 0.5, 0)
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=808892282]
+transform = Transform3D(0.87758255, -0.37554693, 0.2980157, 0, 0.62161, 0.7833269, -0.47942555, -0.687434, 0.54551405, 0, 0, 0)
 light_energy = 1.1
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(-1, 2.6, 7)
-rotation = Vector3(-0.22, 0, 0)
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1968422493]
+transform = Transform3D(1, 0, 0, 0, 0.97589743, 0.21822962, 0, -0.21822962, 0.97589743, -1, 2.6, 7)
 
-[node name="Arena" type="MeshInstance3D" parent="."]
+[node name="Arena" type="MeshInstance3D" parent="." unique_id=985749417]
 mesh = SubResource("Mesh_ground")
 surface_material_override/0 = SubResource("Mat_ground")
 
-[node name="Player" type="MeshInstance3D" parent="."]
-position = Vector3(-3.6, 1, 0)
+[node name="Player" type="MeshInstance3D" parent="." unique_id=1381027690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1, 0)
 mesh = SubResource("Mesh_player")
 surface_material_override/0 = SubResource("Mat_player")
 
-[node name="Monster" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.7, 0)
+[node name="Monster" type="MeshInstance3D" parent="." unique_id=1045559713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 mesh = SubResource("Mesh_monster")
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1994701733]
 
-[node name="TopBar" type="HBoxContainer" parent="UI"]
+[node name="TopBar" type="HBoxContainer" parent="UI" unique_id=1749002958]
 offset_left = 24.0
 offset_top = 16.0
 offset_right = 720.0
 offset_bottom = 60.0
 theme_override_constants/separation = 24
 
-[node name="HeartsLabel" type="Label" parent="UI/TopBar"]
+[node name="HeartsLabel" type="Label" parent="UI/TopBar" unique_id=388545371]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -100,7 +121,7 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 text = "Hearts: 5 / 5"
 
-[node name="MonsterName" type="Label" parent="UI/TopBar"]
+[node name="MonsterName" type="Label" parent="UI/TopBar" unique_id=1357259354]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -108,16 +129,38 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 text = "Monster"
 
-[node name="MonsterHP" type="ProgressBar" parent="UI/TopBar"]
+[node name="MonsterHP" type="ProgressBar" parent="UI/TopBar" unique_id=434630112]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 26)
 layout_mode = 2
 size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_jcv14")
+theme_override_styles/fill = SubResource("StyleBoxFlat_1v3mx")
 max_value = 4.0
 value = 4.0
 show_percentage = false
 
-[node name="FieldGuidePanel" type="PanelContainer" parent="UI"]
+[node name="StreakLabel" type="Label" parent="UI/TopBar"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Streak x2"
+
+[node name="ChargeLabel" type="Label" parent="UI/TopBar"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Spell charged!"
+
+[node name="FieldGuidePanel" type="PanelContainer" parent="UI" unique_id=760630986]
 anchors_preset = -1
 anchor_left = 0.6
 anchor_right = 1.0
@@ -128,32 +171,42 @@ offset_right = -16.0
 offset_bottom = -8.0
 theme_override_styles/panel = SubResource("Style_guide")
 
-[node name="VBox" type="VBoxContainer" parent="UI/FieldGuidePanel"]
+[node name="VBox" type="VBoxContainer" parent="UI/FieldGuidePanel" unique_id=609420682]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="UI/FieldGuidePanel/VBox"]
+[node name="Title" type="Label" parent="UI/FieldGuidePanel/VBox" unique_id=1861302654]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.18, 0.06, 1)
 theme_override_font_sizes/font_size = 26
 text = "Field Guide"
 
-[node name="PassageText" type="RichTextLabel" parent="UI/FieldGuidePanel/VBox"]
+[node name="PassageText" type="RichTextLabel" parent="UI/FieldGuidePanel/VBox" unique_id=1911528268]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/default_color = Color(0.13, 0.1, 0.08, 1)
 theme_override_font_sizes/normal_font_size = 20
+bbcode_enabled = true
 text = "The passage appears here."
 
-[node name="ReadAloudButton" type="Button" parent="UI/FieldGuidePanel/VBox"]
+[node name="GuideButtons" type="HBoxContainer" parent="UI/FieldGuidePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ReadAloudButton" type="Button" parent="UI/FieldGuidePanel/VBox/GuideButtons" unique_id=1658737434]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
 theme_override_font_sizes/font_size = 18
 text = "Read aloud"
 
-[node name="BottomBar" type="VBoxContainer" parent="UI"]
+[node name="ClueHuntButton" type="Button" parent="UI/FieldGuidePanel/VBox/GuideButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Clue Hunt"
+
+[node name="BottomBar" type="VBoxContainer" parent="UI" unique_id=1563716325]
 anchors_preset = -1
 anchor_top = 0.64
 anchor_right = 1.0
@@ -163,11 +216,11 @@ offset_right = -16.0
 offset_bottom = -16.0
 theme_override_constants/separation = 8
 
-[node name="TaskPanel" type="PanelContainer" parent="UI/BottomBar"]
+[node name="TaskPanel" type="PanelContainer" parent="UI/BottomBar" unique_id=1682624569]
 layout_mode = 2
 theme_override_styles/panel = SubResource("Style_task")
 
-[node name="TaskText" type="Label" parent="UI/BottomBar/TaskPanel"]
+[node name="TaskText" type="Label" parent="UI/BottomBar/TaskPanel" unique_id=945945261]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
@@ -175,7 +228,7 @@ theme_override_font_sizes/font_size = 20
 text = "The task appears here."
 autowrap_mode = 3
 
-[node name="FeedbackLabel" type="Label" parent="UI/BottomBar"]
+[node name="FeedbackLabel" type="Label" parent="UI/BottomBar" unique_id=1135975320]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -184,12 +237,12 @@ theme_override_font_sizes/font_size = 20
 text = "Read the Field Guide, then write your spell."
 autowrap_mode = 3
 
-[node name="SpellRow" type="HBoxContainer" parent="UI/BottomBar"]
+[node name="SpellRow" type="HBoxContainer" parent="UI/BottomBar" unique_id=1294648724]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="SpellInput" type="TextEdit" parent="UI/BottomBar/SpellRow"]
+[node name="SpellInput" type="TextEdit" parent="UI/BottomBar/SpellRow" unique_id=1509728635]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -197,14 +250,85 @@ theme_override_font_sizes/font_size = 20
 placeholder_text = "Write your spell: what it does and why it works."
 wrap_mode = 1
 
-[node name="CastButton" type="Button" parent="UI/BottomBar/SpellRow"]
+[node name="CastButton" type="Button" parent="UI/BottomBar/SpellRow" unique_id=2034550055]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Cast"
 
-[node name="EndPanel" type="PanelContainer" parent="UI"]
+[node name="ShieldPanel" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = -1
+anchor_left = 0.04
+anchor_top = 0.14
+anchor_right = 0.58
+anchor_bottom = 0.62
+theme_override_styles/panel = SubResource("Style_shield")
+
+[node name="VBox" type="VBoxContainer" parent="UI/ShieldPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ShieldTitle" type="Label" parent="UI/ShieldPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.4, 1)
+theme_override_font_sizes/font_size = 20
+text = "The monster attacks! Answer to raise your shield!"
+autowrap_mode = 3
+
+[node name="ShieldQuestion" type="Label" parent="UI/ShieldPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Question?"
+autowrap_mode = 3
+
+[node name="ChoiceA" type="Button" parent="UI/ShieldPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Choice A"
+
+[node name="ChoiceB" type="Button" parent="UI/ShieldPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Choice B"
+
+[node name="ChoiceC" type="Button" parent="UI/ShieldPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Choice C"
+
+[node name="ShieldTimer" type="ProgressBar" parent="UI/ShieldPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+max_value = 15.0
+value = 15.0
+show_percentage = false
+
+[node name="CritLabel" type="Label" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = -1
+anchor_left = 0.04
+anchor_top = 0.2
+anchor_right = 0.58
+anchor_bottom = 0.4
+theme_override_colors/font_color = Color(1, 0.9, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.45, 0.1, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 72
+text = "CRITICAL!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EndPanel" type="PanelContainer" parent="UI" unique_id=1451769001]
 unique_name_in_owner = true
 visible = false
 anchors_preset = 8
@@ -220,12 +344,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("Style_end")
 
-[node name="VBox" type="VBoxContainer" parent="UI/EndPanel"]
+[node name="VBox" type="VBoxContainer" parent="UI/EndPanel" unique_id=1757594913]
 layout_mode = 2
 theme_override_constants/separation = 18
 alignment = 1
 
-[node name="EndLabel" type="Label" parent="UI/EndPanel/VBox"]
+[node name="EndLabel" type="Label" parent="UI/EndPanel/VBox" unique_id=228196493]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
@@ -233,7 +357,7 @@ text = "You won!"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="AgainButton" type="Button" parent="UI/EndPanel/VBox"]
+[node name="AgainButton" type="Button" parent="UI/EndPanel/VBox" unique_id=1780647544]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4

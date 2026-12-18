@@ -3,25 +3,75 @@
   "monster": "cinder_hog",
   "focus_skill": "cause_effect",
   "core_skill": "text_evidence",
-  "standards": ["RI.3.1", "RI.3.3"],
+  "standards": [
+    "RI.3.1",
+    "RI.3.3"
+  ],
   "level": 1,
   "variant": 1,
   "pattern_breaker": false,
   "passage": "A Cinder Hog has wandered into the village and is storming toward the flower shop. It loves the smell of flowers, even though it always smells like smoke itself. Fire won't hurt the hog, but it would burn down the shop. Rocks could break the shop's windows. Water can put out fire without causing much damage.",
   "task_type": "protect",
   "task_prompt": "The Cinder Hog is about to reach the flower shop! Write a spell that stops it without harming the shop. Use the Field Guide to explain why your spell works.",
-  "accepted_counters": ["water", "rain", "splash", "wave", "bubble"],
+  "accepted_counters": [
+    "water",
+    "rain",
+    "splash",
+    "wave",
+    "bubble"
+  ],
   "key_clues": [
     "Water can put out fire without causing much damage.",
     "Fire won't hurt the hog, but it would burn down the shop."
   ],
-  "ruled_out": ["fire", "heat", "lava", "rocks", "stones"],
-  "spell_effect_map": { "water": "water", "rain": "water", "splash": "water", "wave": "water", "bubble": "water" },
+  "ruled_out": [
+    "fire",
+    "heat",
+    "lava",
+    "rocks",
+    "stones"
+  ],
+  "spell_effect_map": {
+    "water": "water",
+    "rain": "water",
+    "splash": "water",
+    "wave": "water",
+    "bubble": "water"
+  },
   "hints": [
     "Read the last sentence again.",
     "Which idea stops the hog without burning the shop or breaking its windows?"
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",
-  "prompt_version": "hand"
+  "prompt_version": "hand",
+  "shield_questions": [
+    {
+      "question": "Where is the Cinder Hog heading?",
+      "choices": [
+        "The flower shop",
+        "The bakery",
+        "The farm fields"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What does the Cinder Hog love?",
+      "choices": [
+        "The smell of flowers",
+        "The sound of bells",
+        "Shiny rocks"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What does the Cinder Hog always smell like?",
+      "choices": [
+        "Smoke",
+        "Roses",
+        "Fresh bread"
+      ],
+      "answer": 0
+    }
+  ]
 }

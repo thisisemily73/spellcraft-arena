@@ -28,6 +28,7 @@
   ],
   "key_clues": [
     "The Lantern Thief is nocturnal, which means it sleeps all day and only comes out at night.",
+    "Last night, the baker struck a match to find her keys.",
     "The Thief shrieked, dropped the lantern it was carrying, and scurried away into the shadows."
   ],
   "ruled_out": [
@@ -55,5 +56,34 @@
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",
-  "prompt_version": "hand"
+  "prompt_version": "hand",
+  "shield_questions": [
+    {
+      "question": "How many lanterns are still lit?",
+      "choices": [
+        "Four",
+        "Two",
+        "Ten"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Why does the Thief steal lanterns?",
+      "choices": [
+        "So the purple forest can creep closer",
+        "To sell them at the market",
+        "To light up its cave"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What was the baker trying to find?",
+      "choices": [
+        "Her keys",
+        "Her cat",
+        "A lantern"
+      ],
+      "answer": 0
+    }
+  ]
 }

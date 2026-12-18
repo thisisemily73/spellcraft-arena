@@ -54,5 +54,34 @@
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",
-  "prompt_version": "hand"
+  "prompt_version": "hand",
+  "shield_questions": [
+    {
+      "question": "What do the frozen pumpkins look like?",
+      "choices": [
+        "Blue glass",
+        "White snow",
+        "Orange fire"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "When does the Frost Gnawer come into the fields?",
+      "choices": [
+        "Every night",
+        "At noon",
+        "Only on rainy days"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What happened when the farmers threw water at it?",
+      "choices": [
+        "The water turned to ice",
+        "The Gnawer ran away",
+        "The crops grew back"
+      ],
+      "answer": 0
+    }
+  ]
 }

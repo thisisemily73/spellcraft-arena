@@ -24,6 +24,7 @@
   ],
   "key_clues": [
     "When the guards shone their brightest lanterns at it, the Thief only grew larger and laughed.",
+    "But yesterday it stumbled into the fountain in the village square.",
     "Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest."
   ],
   "ruled_out": [
@@ -52,5 +53,34 @@
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",
-  "prompt_version": "hand"
+  "prompt_version": "hand",
+  "shield_questions": [
+    {
+      "question": "How brightly does this Thief glow?",
+      "choices": [
+        "As bright as a full moon",
+        "As dim as a candle",
+        "It doesn't glow"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Who shone lanterns at the Thief?",
+      "choices": [
+        "The guards",
+        "The baker",
+        "The farmers"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Where did the Thief run back to?",
+      "choices": [
+        "The purple forest",
+        "The bakery",
+        "The bell tower"
+      ],
+      "answer": 0
+    }
+  ]
 }

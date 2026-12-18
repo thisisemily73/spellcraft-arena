@@ -1,16 +1,27 @@
 extends Node3D
-## One battle: a monster, a Field Guide passage, and spells until someone runs out of HP.
+## One battle: a monster, a Field Guide passage, and turns until someone runs out of HP.
 ## Gray-box version (milestone M2): simple shapes stand in for the art.
 ##
+## A turn:
+##   1. Clue Hunt (optional): tap the sentence that shows the weakness to charge your next spell.
+##   2. Spell: write it and cast it. The grader decides full hit, partial hit or fizzle.
+##   3. Monster's turn: it attacks, and a Shield question appears. Answer right to block it.
+##
 ## Pick the monster and level in the Inspector (click the Battle node), then press F6.
+
+signal shield_answered(correct: bool)
 
 @export var monster_id := "cinder_hog"
 @export_range(1, 3) var reading_level := 1
 
-## Battle rules from chapter 3 of the dev book. Tune these after playtests.
-const MONSTER_MAX_HP := 4
+## Battle rules. Tune these after playtests and log changes in the dev book.
+const MONSTER_MAX_HP := 5
 const DAMAGE := {"full_hit": 2, "partial_hit": 1, "fizzle": 0}
+const CHARGE_BONUS := 1            # extra damage from a successful Clue Hunt
+const SHIELD_SECONDS := 15.0       # time to answer a Shield question
 const XP_PER_FULL_HIT := 10
+const XP_CRITICAL_BONUS := 10
+const XP_PER_STREAK_STEP := 5
 const MAX_SPELL_LENGTH := 200
 
 const MONSTER_NAMES := {"cinder_hog": "Cinder Hog", "frost_gnawer": "Frost Gnawer", "lantern_thief": "Lantern Thief"}
@@ -21,42 +32,81 @@ const MONSTER_COLORS := {
 }
 const EFFECT_COLORS := {"fire": Color(1.0, 0.45, 0.1), "light": Color(1.0, 0.95, 0.5), "water": Color(0.25, 0.55, 1.0)}
 
-enum State { READING, GRADING, RESOLVING, WON, LOST }
+enum State { READING, GRADING, RESOLVING, DEFENDING, WON, LOST }
 
 var state := State.READING
 var encounter: Dictionary = {}
 var monster_hp := MONSTER_MAX_HP
 var hearts := GameState.MAX_HEARTS
 var previous_spells: Array = []
+var used_clues: Array = []       # clues that already landed a full hit this battle
 var fizzles := 0
+var streak := 0                  # full hits in a row
 
+var sentences: PackedStringArray = []
+var hunting := false             # sentences are tappable right now
+var hunt_used := false           # one Clue Hunt per turn
+var charged := false             # next spell gets CHARGE_BONUS
+var found_sentence := -1         # sentence highlighted after a good hunt
+
+var shield_queue: Array = []
+var shield_correct_text := ""
+var shield_time_left := 0.0
+
+@onready var camera: Camera3D = $Camera3D
 @onready var player: MeshInstance3D = $Player
 @onready var monster: MeshInstance3D = $Monster
 @onready var hearts_label: Label = %HeartsLabel
 @onready var monster_name_label: Label = %MonsterName
 @onready var monster_hp_bar: ProgressBar = %MonsterHP
+@onready var streak_label: Label = %StreakLabel
+@onready var charge_label: Label = %ChargeLabel
 @onready var passage_text: RichTextLabel = %PassageText
 @onready var task_text: Label = %TaskText
 @onready var read_aloud_button: Button = %ReadAloudButton
+@onready var clue_hunt_button: Button = %ClueHuntButton
 @onready var spell_input: TextEdit = %SpellInput
 @onready var cast_button: Button = %CastButton
 @onready var feedback_label: Label = %FeedbackLabel
+@onready var shield_panel: PanelContainer = %ShieldPanel
+@onready var shield_title: Label = %ShieldTitle
+@onready var shield_question: Label = %ShieldQuestion
+@onready var shield_timer_bar: ProgressBar = %ShieldTimer
+@onready var choice_buttons: Array[Button] = [%ChoiceA, %ChoiceB, %ChoiceC]
+@onready var crit_label: Label = %CritLabel
 @onready var end_panel: PanelContainer = %EndPanel
 @onready var end_label: Label = %EndLabel
 @onready var again_button: Button = %AgainButton
 
 var _monster_start: Vector3
+var _camera_start: Vector3
 
 
 func _ready() -> void:
 	_monster_start = monster.position
+	_camera_start = camera.position
 	cast_button.pressed.connect(cast)
 	read_aloud_button.pressed.connect(read_aloud)
+	clue_hunt_button.pressed.connect(start_clue_hunt)
+	passage_text.meta_clicked.connect(_on_sentence_clicked)
 	again_button.pressed.connect(start_battle)
 	spell_input.gui_input.connect(_on_spell_input_gui_input)
 	spell_input.text_changed.connect(_limit_spell_length)
+	for button in choice_buttons:
+		button.pressed.connect(_on_choice_pressed.bind(button))
 	start_battle()
 
+
+func _process(delta: float) -> void:
+	if state != State.DEFENDING:
+		return
+	shield_time_left -= delta
+	shield_timer_bar.value = maxf(shield_time_left, 0.0)
+	if shield_time_left <= 0.0:
+		_finish_shield(false, "Too slow!")
+
+
+# ---------------------------------------------------------------- battle flow
 
 func start_battle() -> void:
 	encounter = EncounterBank.pick(monster_id, reading_level)
@@ -69,7 +119,13 @@ func start_battle() -> void:
 	monster_hp = MONSTER_MAX_HP
 	hearts = GameState.MAX_HEARTS
 	previous_spells.clear()
+	used_clues.clear()
 	fizzles = 0
+	streak = 0
+	charged = false
+	found_sentence = -1
+	shield_queue = encounter.get("shield_questions", []).duplicate()
+	shield_queue.shuffle()
 
 	var look := StandardMaterial3D.new()
 	look.albedo_color = MONSTER_COLORS.get(monster_id, Color.GRAY)
@@ -79,12 +135,21 @@ func start_battle() -> void:
 	monster.show()
 
 	monster_name_label.text = MONSTER_NAMES.get(monster_id, monster_id)
-	passage_text.text = encounter["passage"]
+	sentences = _split_sentences(encounter["passage"])
 	task_text.text = encounter["task_prompt"]
 	spell_input.text = ""
 	spell_input.placeholder_text = "Write your spell: what it does and why it works."
-	feedback_label.text = "Read the Field Guide, then write your spell."
+	feedback_label.text = "Read the Field Guide, then write your spell. Tip: use Clue Hunt to charge it!"
+	shield_panel.hide()
+	crit_label.hide()
 	end_panel.hide()
+	_start_turn()
+
+
+func _start_turn() -> void:
+	hunt_used = false
+	hunting = false
+	_render_passage()
 	_update_hud()
 	_set_state(State.READING)
 	spell_input.grab_focus()
@@ -97,7 +162,14 @@ func cast() -> void:
 	if spell.is_empty():
 		feedback_label.text = "Write a spell first!"
 		return
+	if _is_repeat(spell):
+		feedback_label.text = "The %s already blocked that spell! Find another clue in the Field Guide." % monster_name_label.text
+		spell_input.text = ""
+		await _shake(player, 0.1)
+		return
 
+	hunting = false
+	_render_passage()
 	_set_state(State.GRADING)
 	feedback_label.text = "Casting..."
 	var charging := _pulse(player)
@@ -111,42 +183,65 @@ func cast() -> void:
 func _resolve(result: Dictionary, spell: String) -> void:
 	_set_state(State.RESOLVING)
 	var outcome: String = result.get("outcome", "fizzle")
-	var damage: int = DAMAGE.get(outcome, 0)
 	var message: String = result.get("feedback", "")
-	if result.get("is_repeat", false) and damage > 0:
-		damage = int(damage / 2.0)
-		message = "The %s has seen that spell before and dodges some of it! %s" % [monster_name_label.text, message]
-	feedback_label.text = message
+
+	# Rule: a full hit needs a clue you haven't used yet (unless you've used them all).
+	var clue = result.get("clue_used")
+	var new_clue := false
+	if outcome == "full_hit" and _clue_already_used(clue):
+		outcome = "partial_hit"
+		message = "You already used that clue! Find a different one in the Field Guide for full power."
+	elif outcome == "full_hit":
+		new_clue = true
+		if clue != null:
+			used_clues.append(_normalize(str(clue)))
+
+	var damage: int = DAMAGE.get(outcome, 0)
+	var critical := false
+	if outcome != "fizzle" and charged:
+		damage += CHARGE_BONUS
+		critical = outcome == "full_hit" and new_clue
+	charged = false
 
 	if outcome == "fizzle":
 		fizzles += 1
-		# Hints go by how many times THIS player has fizzled: first fizzle, first hint.
+		streak = 0
 		var hints: Array = encounter.get("hints", [])
 		if not hints.is_empty():
-			feedback_label.text = hints[mini(fizzles - 1, hints.size() - 1)]
-		await _fizzle_animation()
-		await _monster_attack()
-		hearts -= 1
+			message = hints[mini(fizzles - 1, hints.size() - 1)]
 		if fizzles >= 2:
 			spell_input.placeholder_text = encounter.get("sentence_starter", "My spell uses ___ because the Field Guide says ___.")
+		feedback_label.text = message
+		await _fizzle_animation()
 	else:
-		await _cast_animation(result.get("spell_effect", "none"))
-		monster_hp = maxi(monster_hp - damage, 0)
-		if damage > 0:
-			await _hit_animation()
 		if outcome == "full_hit":
-			GameState.xp += XP_PER_FULL_HIT
-			GameState.add_to_spellbook(spell, monster_id, result.get("clue_used"))
+			streak += 1
+			GameState.xp += XP_PER_FULL_HIT + XP_PER_STREAK_STEP * (streak - 1)
+			GameState.add_to_spellbook(spell, monster_id, clue)
+		else:
+			streak = 0
+		if critical:
+			GameState.xp += XP_CRITICAL_BONUS
+			message = "CRITICAL HIT! " + message
+		feedback_label.text = message
+		await _cast_animation(result.get("spell_effect", "none"), critical)
+		monster_hp = maxi(monster_hp - damage, 0)
+		_update_hud()
+		if critical:
+			await _critical_animation()
+		elif damage > 0:
+			await _shake(monster, 0.15)
 
 	spell_input.text = ""
 	_update_hud()
 	if monster_hp <= 0:
 		await _win()
-	elif hearts <= 0:
+		return
+	await _monster_turn()
+	if hearts <= 0:
 		_lose()
 	else:
-		_set_state(State.READING)
-		spell_input.grab_focus()
+		_start_turn()
 
 
 func _win() -> void:
@@ -168,13 +263,140 @@ func _lose() -> void:
 	end_panel.show()
 
 
+# ---------------------------------------------------------------- clue hunt
+
+func start_clue_hunt() -> void:
+	if state != State.READING or hunt_used or charged:
+		return
+	hunting = true
+	feedback_label.text = "Clue Hunt: tap the sentence that shows how to beat the %s." % monster_name_label.text
+	_render_passage()
+
+
+func _on_sentence_clicked(meta) -> void:
+	if not hunting or state != State.READING:
+		return
+	var index := int(str(meta))
+	hunting = false
+	hunt_used = true
+	if _is_key_clue(sentences[index]):
+		charged = true
+		found_sentence = index
+		feedback_label.text = "Great find! Your next spell is CHARGED. Use that clue in your spell."
+		_pulse_once(player)
+	else:
+		feedback_label.text = "Not that one. That sentence doesn't show how to beat it. Try again next turn!"
+	_render_passage()
+	_update_hud()
+	spell_input.grab_focus()
+
+
+func _render_passage() -> void:
+	passage_text.meta_underlined = hunting
+	var parts: PackedStringArray = []
+	for i in sentences.size():
+		var s := sentences[i]
+		if hunting:
+			parts.append("[url=%d]%s[/url]" % [i, s])
+		elif i == found_sentence:
+			parts.append("[bgcolor=#ffe28a]%s[/bgcolor]" % s)
+		else:
+			parts.append(s)
+	passage_text.text = " ".join(parts)
+	clue_hunt_button.disabled = state != State.READING or hunt_used or charged
+	clue_hunt_button.text = "Hunting..." if hunting else "Clue Hunt"
+
+
+func _split_sentences(passage: String) -> PackedStringArray:
+	var found: PackedStringArray = []
+	var regex := RegEx.create_from_string("[^.!?]+[.!?]+")
+	for m in regex.search_all(passage):
+		found.append(m.get_string().strip_edges())
+	return found
+
+
+func _is_key_clue(sentence: String) -> bool:
+	var s := _normalize(sentence)
+	for clue in encounter.get("key_clues", []):
+		var c := _normalize(str(clue))
+		if s == c or s.contains(c) or c.contains(s):
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- monster turn and shield
+
+func _monster_turn() -> void:
+	if shield_queue.is_empty():
+		shield_queue = encounter.get("shield_questions", []).duplicate()
+		shield_queue.shuffle()
+	if shield_queue.is_empty():
+		return  # an encounter without shield questions: the monster skips its turn
+
+	var question: Dictionary = shield_queue.pop_back()
+	var windup := create_tween()
+	windup.tween_property(monster, "scale", Vector3.ONE * 1.2, 0.25)
+	await windup.finished
+
+	var choices: Array = []
+	for i in question["choices"].size():
+		choices.append({"text": question["choices"][i], "correct": i == int(question["answer"])})
+	choices.shuffle()
+	for i in choice_buttons.size():
+		var button := choice_buttons[i]
+		button.visible = i < choices.size()
+		if button.visible:
+			button.text = choices[i]["text"]
+			button.set_meta("correct", choices[i]["correct"])
+			button.disabled = false
+	shield_correct_text = question["choices"][int(question["answer"])]
+	shield_title.text = "The %s attacks! Answer to raise your shield!" % monster_name_label.text
+	shield_question.text = question["question"]
+	shield_timer_bar.max_value = SHIELD_SECONDS
+	shield_time_left = SHIELD_SECONDS
+	shield_panel.show()
+	_set_state(State.DEFENDING)
+
+	var blocked: bool = await shield_answered
+	shield_panel.hide()
+	if blocked:
+		await _monster_attack(true)
+	else:
+		await _monster_attack(false)
+		hearts -= 1
+		_update_hud()
+	monster.scale = Vector3.ONE
+
+
+func _on_choice_pressed(button: Button) -> void:
+	if state != State.DEFENDING:
+		return
+	_finish_shield(button.get_meta("correct"), "")
+
+
+func _finish_shield(correct: bool, prefix: String) -> void:
+	if state != State.DEFENDING:
+		return
+	_set_state(State.RESOLVING)
+	for b in choice_buttons:
+		b.disabled = true
+	if correct:
+		feedback_label.text = "Blocked! Your shield held."
+	else:
+		feedback_label.text = ("%s Ouch! The answer was: %s" % [prefix, shield_correct_text]).strip_edges()
+	shield_answered.emit(correct)
+
+
+# ---------------------------------------------------------------- reading aloud, state, HUD
+
 func read_aloud() -> void:
 	var voices := DisplayServer.tts_get_voices_for_language("en")
 	if voices.is_empty():
 		feedback_label.text = "Read-aloud is off: turn on Audio > General > Text To Speech in Project Settings."
 		return
 	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(encounter.get("passage", ""), voices[0])
+	var words: String = shield_question.text if state == State.DEFENDING else encounter.get("passage", "")
+	DisplayServer.tts_speak(words, voices[0])
 
 
 func _set_state(new_state: State) -> void:
@@ -183,13 +405,59 @@ func _set_state(new_state: State) -> void:
 	spell_input.editable = reading
 	cast_button.disabled = not reading
 	cast_button.text = "Casting..." if state == State.GRADING else "Cast"
+	clue_hunt_button.disabled = not reading or hunt_used or charged
 
 
 func _update_hud() -> void:
 	hearts_label.text = "Hearts: %d / %d" % [hearts, GameState.MAX_HEARTS]
 	monster_hp_bar.max_value = MONSTER_MAX_HP
 	monster_hp_bar.value = monster_hp
+	streak_label.visible = streak >= 2
+	streak_label.text = "Streak x%d" % streak
+	charge_label.visible = charged
 
+
+# ---------------------------------------------------------------- rules: repeats and clues
+
+## A spell that's nearly the same words as an earlier one does nothing.
+## Checked here in code, not by the AI, so it's instant and always the same.
+func _is_repeat(spell: String) -> bool:
+	var words := _word_set(spell)
+	for earlier in previous_spells:
+		var other := _word_set(earlier)
+		var shared := 0
+		for w in words:
+			if other.has(w):
+				shared += 1
+		var total := words.size() + other.size() - shared
+		if total > 0 and float(shared) / total >= 0.8:
+			return true
+	return false
+
+
+## A full hit needs a clue you haven't used yet, unless you've used them all.
+func _clue_already_used(clue) -> bool:
+	if clue == null or used_clues.is_empty():
+		return false
+	var key_clues: Array = encounter.get("key_clues", [])
+	if used_clues.size() >= key_clues.size():
+		return false
+	return used_clues.has(_normalize(str(clue)))
+
+
+func _normalize(text: String) -> String:
+	var regex := RegEx.create_from_string("[^a-z0-9 ]")
+	return " ".join(regex.sub(text.to_lower(), " ", true).split(" ", false))
+
+
+func _word_set(text: String) -> Dictionary:
+	var found := {}
+	for w in _normalize(text).split(" ", false):
+		found[w] = true
+	return found
+
+
+# ---------------------------------------------------------------- input
 
 func _on_spell_input_gui_input(event: InputEvent) -> void:
 	# Enter casts the spell (Shift + Enter still makes a new line).
@@ -205,7 +473,7 @@ func _limit_spell_length() -> void:
 		spell_input.set_caret_column(MAX_SPELL_LENGTH)
 
 
-# ---- Gray-box animations: placeholders until the real art arrives in M4 ----
+# ---------------------------------------------------------------- gray-box animations (real art comes in M4)
 
 func _pulse(node: Node3D) -> Tween:
 	var tween := create_tween().set_loops()
@@ -214,11 +482,17 @@ func _pulse(node: Node3D) -> Tween:
 	return tween
 
 
-func _make_orb(color: Color) -> MeshInstance3D:
+func _pulse_once(node: Node3D) -> void:
+	var tween := create_tween()
+	tween.tween_property(node, "scale", Vector3.ONE * 1.25, 0.15)
+	tween.tween_property(node, "scale", Vector3.ONE, 0.2)
+
+
+func _make_orb(color: Color, size := 1.0) -> MeshInstance3D:
 	var orb := MeshInstance3D.new()
 	var ball := SphereMesh.new()
-	ball.radius = 0.25
-	ball.height = 0.5
+	ball.radius = 0.25 * size
+	ball.height = 0.5 * size
 	orb.mesh = ball
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = color
@@ -230,8 +504,8 @@ func _make_orb(color: Color) -> MeshInstance3D:
 	return orb
 
 
-func _cast_animation(effect: String) -> void:
-	var orb := _make_orb(EFFECT_COLORS.get(effect, Color.WHITE))
+func _cast_animation(effect: String, critical := false) -> void:
+	var orb := _make_orb(EFFECT_COLORS.get(effect, Color.WHITE), 2.0 if critical else 1.0)
 	var fly := create_tween()
 	fly.tween_property(orb, "global_position", monster.global_position, 0.45)
 	await fly.finished
@@ -246,18 +520,47 @@ func _fizzle_animation() -> void:
 	orb.queue_free()
 
 
-func _hit_animation() -> void:
+func _critical_animation() -> void:
+	crit_label.show()
+	crit_label.pivot_offset = crit_label.size / 2
+	crit_label.scale = Vector2.ONE * 0.3
+	var pop := create_tween().set_parallel()
+	pop.tween_property(crit_label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var quake := create_tween()
+	for i in 8:
+		var offset := Vector3(randf_range(-0.2, 0.2), randf_range(-0.15, 0.15), 0)
+		quake.tween_property(camera, "position", _camera_start + offset, 0.04)
+	quake.tween_property(camera, "position", _camera_start, 0.05)
+	_shake(monster, 0.3)  # runs alongside the camera quake, which lasts longer
+	await quake.finished
+	await get_tree().create_timer(0.5).timeout
+	crit_label.hide()
+
+
+func _shake(node: Node3D, amount: float) -> void:
+	var start := node.position
 	var shake := create_tween()
 	for i in 4:
-		var offset := Vector3(0.15 if i % 2 == 0 else -0.15, 0, 0)
-		shake.tween_property(monster, "position", _monster_start + offset, 0.05)
-	shake.tween_property(monster, "position", _monster_start, 0.05)
+		shake.tween_property(node, "position", start + Vector3(amount if i % 2 == 0 else -amount, 0, 0), 0.05)
+	shake.tween_property(node, "position", start, 0.05)
 	await shake.finished
 
 
-func _monster_attack() -> void:
+func _monster_attack(blocked: bool) -> void:
 	var lunge := create_tween()
-	var toward_player := _monster_start.lerp(player.position, 0.5)
+	var toward_player := _monster_start.lerp(player.position, 0.5 if blocked else 0.7)
 	lunge.tween_property(monster, "position", toward_player, 0.18)
 	lunge.tween_property(monster, "position", _monster_start, 0.25)
+	if blocked:
+		var bubble := _make_orb(Color(0.4, 0.75, 1.0, 0.35), 4.0)
+		var see_through := bubble.material_override as StandardMaterial3D
+		see_through.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bubble.global_position = player.global_position
+		var fade := create_tween()
+		fade.tween_property(bubble, "scale", Vector3.ONE * 1.2, 0.4)
+		fade.tween_callback(bubble.queue_free)
+	else:
+		# Shake the player as the hit lands, without pausing the lunge.
+		get_tree().create_timer(0.18).timeout.connect(func(): _shake(player, 0.15))
 	await lunge.finished
+	await get_tree().create_timer(0.1).timeout

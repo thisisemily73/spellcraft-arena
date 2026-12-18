@@ -3,25 +3,82 @@
   "monster": "cinder_hog",
   "focus_skill": "cause_effect",
   "core_skill": "text_evidence",
-  "standards": ["RI.4.1", "RI.4.3"],
+  "standards": [
+    "RI.4.1",
+    "RI.4.3"
+  ],
   "level": 2,
   "variant": 1,
   "pattern_breaker": false,
   "passage": "Yesterday, the Cinder Hog went squealing out of the market the moment it started to rain. Today, with the sun bright on its back, it is charging toward the flower shop, hungry for the sweet smell of the roses. The shopkeeper waves a torch at it, but the flames only make the hog grunt happily. Throwing rocks would shatter the shop's glass windows. Farmers say the hog always turns back at the edge of the stream behind the shop.",
   "task_type": "protect",
   "task_prompt": "The Cinder Hog is almost at the flower shop! Write a spell that stops it without harming the shop. Use the Field Guide to explain why your spell will work.",
-  "accepted_counters": ["water", "rain", "stream", "river", "splash", "wave", "storm"],
+  "accepted_counters": [
+    "water",
+    "rain",
+    "stream",
+    "river",
+    "splash",
+    "wave",
+    "storm"
+  ],
   "key_clues": [
     "Yesterday, the Cinder Hog went squealing out of the market the moment it started to rain.",
     "Farmers say the hog always turns back at the edge of the stream behind the shop."
   ],
-  "ruled_out": ["fire", "torch", "flames", "heat", "sun", "sunlight", "rocks", "stones"],
-  "spell_effect_map": { "water": "water", "rain": "water", "stream": "water", "river": "water", "splash": "water", "wave": "water", "storm": "water" },
+  "ruled_out": [
+    "fire",
+    "torch",
+    "flames",
+    "heat",
+    "sun",
+    "sunlight",
+    "rocks",
+    "stones"
+  ],
+  "spell_effect_map": {
+    "water": "water",
+    "rain": "water",
+    "stream": "water",
+    "river": "water",
+    "splash": "water",
+    "wave": "water",
+    "storm": "water"
+  },
   "hints": [
     "What made the hog run out of the market yesterday?",
     "Read the first and last sentences. What do they have in common?"
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",
-  "prompt_version": "hand"
+  "prompt_version": "hand",
+  "shield_questions": [
+    {
+      "question": "What is the weather like today?",
+      "choices": [
+        "Sunny",
+        "Rainy",
+        "Snowy"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What happened when the shopkeeper waved a torch?",
+      "choices": [
+        "The hog grunted happily",
+        "The hog ran away",
+        "The torch went out"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What is the hog hungry for?",
+      "choices": [
+        "The sweet smell of roses",
+        "Fresh bread",
+        "The farmers' pumpkins"
+      ],
+      "answer": 0
+    }
+  ]
 }
