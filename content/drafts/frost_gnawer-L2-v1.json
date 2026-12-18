@@ -1,0 +1,58 @@
+{
+  "id": "frost_gnawer-L2-v1",
+  "monster": "frost_gnawer",
+  "focus_skill": "inference",
+  "core_skill": "text_evidence",
+  "standards": [
+    "RI.4.1"
+  ],
+  "level": 2,
+  "variant": 1,
+  "pattern_breaker": false,
+  "passage": "Every night this week, the Frost Gnawer has crept into the farm fields and chewed the crops until they froze solid. By morning, the pumpkins look like blue glass. The farmers tried throwing buckets of water at it, but the water turned to ice the moment it touched the creature. Strangely, the Gnawer never goes near the bakery, where the ovens glow all night long. And on sunny days, the frozen crops thaw by noon.",
+  "task_type": "protect",
+  "task_prompt": "The Frost Gnawer is creeping toward the last field of pumpkins! Write a spell to stop it before the crops freeze. Use the Field Guide to explain why your spell will work.",
+  "accepted_counters": [
+    "fire",
+    "heat",
+    "warm",
+    "oven",
+    "sun",
+    "sunlight",
+    "sunshine",
+    "flame",
+    "lava",
+    "hot"
+  ],
+  "key_clues": [
+    "Strangely, the Gnawer never goes near the bakery, where the ovens glow all night long.",
+    "And on sunny days, the frozen crops thaw by noon."
+  ],
+  "ruled_out": [
+    "water",
+    "ice",
+    "snow",
+    "cold",
+    "frost",
+    "freeze"
+  ],
+  "spell_effect_map": {
+    "fire": "fire",
+    "heat": "fire",
+    "warm": "fire",
+    "oven": "fire",
+    "flame": "fire",
+    "lava": "fire",
+    "hot": "fire",
+    "sun": "light",
+    "sunlight": "light",
+    "sunshine": "light"
+  },
+  "hints": [
+    "Which place in the village does the Gnawer stay away from?",
+    "What do the bakery and sunny days have in common?"
+  ],
+  "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
+  "status": "draft",
+  "prompt_version": "hand"
+}
