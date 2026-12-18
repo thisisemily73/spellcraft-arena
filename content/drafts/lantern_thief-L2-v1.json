@@ -9,49 +9,46 @@
   ],
   "level": 2,
   "variant": 1,
-  "pattern_breaker": false,
-  "passage": "The Lantern Thief is nocturnal, which means it sleeps all day and only comes out at night. Each evening it slips through the dark streets and steals another lantern, so the purple forest can creep closer to the village. Only four lanterns are still lit. Last night, the baker struck a match to find her keys. The Thief shrieked, dropped the lantern it was carrying, and scurried away into the shadows.",
+  "pattern_breaker": true,
+  "passage": "This Lantern Thief has swallowed so much stolen light that its whole body glows, bright as a full moon. When the guards shone their brightest lanterns at it, the Thief only grew larger and laughed. But yesterday it stumbled into the fountain in the village square. Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest. Now it is drenched in light again, and it has come back for more.",
   "task_type": "defeat",
-  "task_prompt": "The Lantern Thief is sneaking toward the last lit lantern in the village square! Write a spell to chase it away. Use the Field Guide to explain why your spell will work.",
+  "task_prompt": "The glowing Lantern Thief is reaching for the lanterns on the bakery! Write a spell to stop it. Use the Field Guide to explain why your spell will work.",
   "accepted_counters": [
-    "light",
-    "sunlight",
-    "sun",
-    "lantern",
-    "glow",
-    "bright",
-    "match",
-    "candle",
-    "fireworks",
-    "flash",
-    "fire"
+    "water",
+    "splash",
+    "fountain",
+    "rain",
+    "wave",
+    "bubble",
+    "puddle"
   ],
   "key_clues": [
-    "The Lantern Thief is nocturnal, which means it sleeps all day and only comes out at night.",
-    "The Thief shrieked, dropped the lantern it was carrying, and scurried away into the shadows."
+    "When the guards shone their brightest lanterns at it, the Thief only grew larger and laughed.",
+    "Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest."
   ],
   "ruled_out": [
-    "darkness",
-    "dark",
-    "shadow",
-    "night"
+    "light",
+    "lantern",
+    "sunlight",
+    "sun",
+    "glow",
+    "bright",
+    "fire",
+    "fireworks",
+    "flash"
   ],
   "spell_effect_map": {
-    "light": "light",
-    "sunlight": "light",
-    "sun": "light",
-    "lantern": "light",
-    "glow": "light",
-    "bright": "light",
-    "flash": "light",
-    "candle": "fire",
-    "match": "fire",
-    "fireworks": "fire",
-    "fire": "fire"
+    "water": "water",
+    "splash": "water",
+    "fountain": "water",
+    "rain": "water",
+    "wave": "water",
+    "bubble": "water",
+    "puddle": "water"
   },
   "hints": [
-    "What does the word nocturnal tell you about the Thief?",
-    "Read the last two sentences. What made the Thief run away?"
+    "What happened when the guards used lanterns on this Thief?",
+    "Read the third and fourth sentences. What made its glow dim?"
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",
