@@ -10,7 +10,7 @@
   "level": 2,
   "variant": 2,
   "pattern_breaker": true,
-  "passage": "This Lantern Thief has swallowed so much stolen light that its whole body glows, bright as a full moon. When the guards shone their brightest lanterns at it, the Thief only grew larger and laughed. But yesterday it stumbled into the fountain in the village square. Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest. Now it is drenched in light again, and it has come back for more.",
+  "passage": "This Lantern Thief has swallowed so much stolen light that its whole body glows, bright as a full moon. When the guards shone their brightest lanterns at it, the Thief only grew larger and laughed. Yesterday it stumbled into the fountain in the village square, and its glow sputtered and dimmed. During last week's storm, it hid under the bridge until the rain stopped. Children have noticed that it always hops over puddles instead of stepping in them. Now it is glowing brightly again, and it has come back for more.",
   "task_type": "defeat",
   "task_prompt": "The glowing Lantern Thief is reaching for the lanterns on the bakery! Write a spell to stop it. Use the Field Guide to explain why your spell will work.",
   "accepted_counters": [
@@ -20,12 +20,13 @@
     "rain",
     "wave",
     "bubble",
-    "puddle"
+    "puddle",
+    "storm"
   ],
   "key_clues": [
-    "When the guards shone their brightest lanterns at it, the Thief only grew larger and laughed.",
-    "But yesterday it stumbled into the fountain in the village square.",
-    "Its glow sputtered and dimmed, and it fled, dripping, back into the purple forest."
+    "Yesterday it stumbled into the fountain in the village square, and its glow sputtered and dimmed.",
+    "During last week's storm, it hid under the bridge until the rain stopped.",
+    "Children have noticed that it always hops over puddles instead of stepping in them."
   ],
   "ruled_out": [
     "light",
@@ -45,11 +46,12 @@
     "rain": "water",
     "wave": "water",
     "bubble": "water",
-    "puddle": "water"
+    "puddle": "water",
+    "storm": "water"
   },
   "hints": [
-    "What happened when the guards used lanterns on this Thief?",
-    "Read the third and fourth sentences. What made its glow dim?"
+    "What happened to the Thief's glow at the fountain?",
+    "What do the fountain, the storm and the puddles have in common?"
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",
@@ -74,11 +76,11 @@
       "answer": 0
     },
     {
-      "question": "Where did the Thief run back to?",
+      "question": "What happened when the guards shone lanterns at the Thief?",
       "choices": [
-        "The purple forest",
-        "The bakery",
-        "The bell tower"
+        "It grew larger and laughed",
+        "It ran into the forest",
+        "Its glow went out"
       ],
       "answer": 0
     }

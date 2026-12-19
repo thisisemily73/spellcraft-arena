@@ -45,7 +45,8 @@ func offline_grade(encounter: Dictionary, spell: String, previous: Array) -> Dic
 	var text := spell.to_lower()
 	var hints: Array = encounter.get("hints", [])
 	var hint: String = hints[mini(previous.size(), hints.size() - 1)] if not hints.is_empty() else "Read the Field Guide again."
-	var fizzle := {"outcome": "fizzle", "spell_effect": "none", "is_repeat": false, "feedback": hint, "offline": true}
+	var fizzle := {"outcome": "fizzle", "spell_effect": "none", "is_repeat": false, "feedback": hint, "offline": true,
+		"mistakes": [], "strength": "", "next_step": ""}
 	for word in encounter.get("ruled_out", []):
 		if _has_word(text, str(word)):
 			return fizzle
@@ -57,6 +58,9 @@ func offline_grade(encounter: Dictionary, spell: String, previous: Array) -> Dic
 				"is_repeat": false,
 				"feedback": "Your spell partly worked! (Offline check: start the grader server for full grading.)",
 				"offline": true,
+				"mistakes": [],
+				"strength": "",
+				"next_step": "Start the grader server to get writing notes for this spell.",
 			}
 	return fizzle
 

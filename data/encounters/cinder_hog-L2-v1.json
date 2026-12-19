@@ -10,7 +10,7 @@
   "level": 2,
   "variant": 1,
   "pattern_breaker": false,
-  "passage": "Yesterday, the Cinder Hog went squealing out of the market the moment it started to rain. Today, with the sun bright on its back, it is charging toward the flower shop, hungry for the sweet smell of the roses. The shopkeeper waves a torch at it, but the flames only make the hog grunt happily. Throwing rocks would shatter the shop's glass windows. Farmers say the hog always turns back at the edge of the stream behind the shop.",
+  "passage": "Yesterday, the Cinder Hog went squealing out of the market the moment it started to rain. Today, with the sun bright on its back, it is charging toward the flower shop, hungry for the sweet smell of the roses. The shopkeeper waves a torch at it, but the flames only make the hog grunt happily. On its way here, it took the long way around every puddle in the road. Throwing rocks would shatter the shop's glass windows. Farmers say the hog always turns back at the edge of the stream behind the shop.",
   "task_type": "protect",
   "task_prompt": "The Cinder Hog is almost at the flower shop! Write a spell that stops it without harming the shop. Use the Field Guide to explain why your spell will work.",
   "accepted_counters": [
@@ -20,10 +20,12 @@
     "river",
     "splash",
     "wave",
-    "storm"
+    "storm",
+    "puddle"
   ],
   "key_clues": [
     "Yesterday, the Cinder Hog went squealing out of the market the moment it started to rain.",
+    "On its way here, it took the long way around every puddle in the road.",
     "Farmers say the hog always turns back at the edge of the stream behind the shop."
   ],
   "ruled_out": [
@@ -43,11 +45,12 @@
     "river": "water",
     "splash": "water",
     "wave": "water",
-    "storm": "water"
+    "storm": "water",
+    "puddle": "water"
   },
   "hints": [
     "What made the hog run out of the market yesterday?",
-    "Read the first and last sentences. What do they have in common?"
+    "What do the rain, the puddles and the stream have in common?"
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",

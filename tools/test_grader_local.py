@@ -23,7 +23,7 @@ from pathlib import Path
 import ollama
 
 ROOT = Path(__file__).resolve().parent.parent
-PROMPT_FILE = ROOT / "tools" / "prompts" / "grade_v3.md"
+PROMPT_FILE = ROOT / "tools" / "prompts" / "grade_v4.md"
 DEFAULT_MODEL = "qwen3.5:4b"
 
 
@@ -64,10 +64,22 @@ def result_schema(encounter: dict) -> dict:
             "is_repeat": {"type": "boolean"},
             "auto_fizzle_reason": {"type": ["string", "null"]},
             "feedback": {"type": "string"},
+            "mistakes": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                    "type": "object",
+                    "properties": {"wrong": {"type": "string"}, "fix": {"type": "string"}},
+                    "required": ["wrong", "fix"],
+                },
+            },
+            "strength": {"type": "string"},
+            "next_step": {"type": "string"},
         },
         "required": [
             "counters_weakness", "uses_passage", "complete_thought", "total", "outcome",
             "clue_used", "spell_effect", "is_repeat", "auto_fizzle_reason", "feedback",
+            "mistakes", "strength", "next_step",
         ],
     }
 
@@ -83,6 +95,24 @@ def copied_from_passage(spell: str, passage: str) -> bool:
         return False
     passage_text = " " + " ".join(words(passage)) + " "
     return (" " + " ".join(spell_words) + " ") in passage_text
+
+
+def check_mistakes(result: dict, spell: str) -> list[str]:
+    """Keep only mistakes the model really copied from the spell. Small models sometimes
+    'find' a mistake that isn't there; the spellbook should never blame a kid for those."""
+    notes = []
+    kept = []
+    spell_lower = spell.lower()
+    for m in result.get("mistakes", []):
+        wrong, fix = m.get("wrong", "").strip(), m.get("fix", "").strip()
+        if not wrong or not fix or wrong.lower() == fix.lower():
+            notes.append(f"dropped a mistake that isn't one: {m}")
+        elif wrong.lower() not in spell_lower:
+            notes.append(f"dropped a mistake that isn't in the spell: {m}")
+        else:
+            kept.append({"wrong": wrong, "fix": fix})
+    result["mistakes"] = kept
+    return notes
 
 
 def fix_math(result: dict) -> list[str]:
@@ -138,6 +168,7 @@ def grade(encounter: dict, spell: str, previous: list[str], model: str) -> tuple
     if copied_from_passage(spell, encounter["passage"]) and not result.get("auto_fizzle_reason"):
         result["auto_fizzle_reason"] = "copied from the passage"
     notes = fix_math(result)
+    notes += check_mistakes(result, spell)
 
     # A spell can only repeat an earlier one if there were earlier spells.
     if not previous and result["is_repeat"]:

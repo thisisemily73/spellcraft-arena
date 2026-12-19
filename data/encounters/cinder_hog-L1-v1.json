@@ -10,7 +10,7 @@
   "level": 1,
   "variant": 1,
   "pattern_breaker": false,
-  "passage": "A Cinder Hog has wandered into the village and is storming toward the flower shop. It loves the smell of flowers, even though it always smells like smoke itself. Fire won't hurt the hog, but it would burn down the shop. Rocks could break the shop's windows. Water can put out fire without causing much damage.",
+  "passage": "A Cinder Hog has wandered into the village and is storming toward the flower shop. It loves the smell of flowers, even though it always smells like smoke itself. Fire won't hurt the hog, but it would burn down the shop. Rocks could break the shop's windows. Water can put out fire without causing much damage. The hog always walks around puddles. When a child splashed it with a bucket of water, it squealed and ran.",
   "task_type": "protect",
   "task_prompt": "The Cinder Hog is about to reach the flower shop! Write a spell that stops it without harming the shop. Use the Field Guide to explain why your spell works.",
   "accepted_counters": [
@@ -18,11 +18,14 @@
     "rain",
     "splash",
     "wave",
-    "bubble"
+    "bubble",
+    "puddle",
+    "bucket"
   ],
   "key_clues": [
     "Water can put out fire without causing much damage.",
-    "Fire won't hurt the hog, but it would burn down the shop."
+    "The hog always walks around puddles.",
+    "When a child splashed it with a bucket of water, it squealed and ran."
   ],
   "ruled_out": [
     "fire",
@@ -36,10 +39,12 @@
     "rain": "water",
     "splash": "water",
     "wave": "water",
-    "bubble": "water"
+    "bubble": "water",
+    "puddle": "water",
+    "bucket": "water"
   },
   "hints": [
-    "Read the last sentence again.",
+    "Read the end of the Field Guide again.",
     "Which idea stops the hog without burning the shop or breaking its windows?"
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",

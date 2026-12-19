@@ -10,7 +10,7 @@
   "level": 2,
   "variant": 1,
   "pattern_breaker": false,
-  "passage": "The Lantern Thief is nocturnal, which means it sleeps all day and only comes out at night. Each evening it slips through the dark streets and steals another lantern, so the purple forest can creep closer to the village. Only four lanterns are still lit. Last night, the baker struck a match to find her keys. The Thief shrieked, dropped the lantern it was carrying, and scurried away into the shadows.",
+  "passage": "The Lantern Thief is nocturnal, which means it sleeps all day and only comes out at night. Each evening it slips through the dark streets and steals another lantern, so the purple forest can creep closer to the village. Only four lanterns are still lit. Last night, the baker struck a match to find her keys, and the Thief shrieked and scurried away into the shadows. It never goes near the lighthouse, whose lamp shines brightly all night.",
   "task_type": "defeat",
   "task_prompt": "The Lantern Thief is sneaking toward the last lit lantern in the village square! Write a spell to chase it away. Use the Field Guide to explain why your spell will work.",
   "accepted_counters": [
@@ -24,12 +24,14 @@
     "candle",
     "fireworks",
     "flash",
-    "fire"
+    "fire",
+    "lamp",
+    "lighthouse"
   ],
   "key_clues": [
     "The Lantern Thief is nocturnal, which means it sleeps all day and only comes out at night.",
-    "Last night, the baker struck a match to find her keys.",
-    "The Thief shrieked, dropped the lantern it was carrying, and scurried away into the shadows."
+    "Last night, the baker struck a match to find her keys, and the Thief shrieked and scurried away into the shadows.",
+    "It never goes near the lighthouse, whose lamp shines brightly all night."
   ],
   "ruled_out": [
     "darkness",
@@ -48,11 +50,13 @@
     "candle": "fire",
     "match": "fire",
     "fireworks": "fire",
-    "fire": "fire"
+    "fire": "fire",
+    "lamp": "light",
+    "lighthouse": "light"
   },
   "hints": [
     "What does the word nocturnal tell you about the Thief?",
-    "Read the last two sentences. What made the Thief run away?"
+    "What happened when the baker struck a match?"
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",

@@ -5,14 +5,18 @@ extends Node3D
 ## A turn:
 ##   1. Clue Hunt (optional): tap the sentence that shows the weakness to charge your next spell.
 ##   2. Spell: write it and cast it. The grader decides full hit, partial hit or fizzle.
-##   3. Monster's turn: it attacks, and a Shield question appears. Answer right to block it.
+##   3. Name it: after a hit, the player names the spell and it's saved to their Spellbook.
+##   4. Monster's turn: it attacks, and a Shield question appears. Answer right to block it.
 ##
 ## Pick the monster and level in the Inspector (click the Battle node), then press F6.
 
 signal shield_answered(correct: bool)
+signal spell_named(spell_name: String)
 
 @export var monster_id := "cinder_hog"
 @export_range(1, 3) var reading_level := 1
+## For testing one passage: type its id (like lantern_thief-L2-v2). Leave blank for a random one.
+@export var encounter_override := ""
 
 ## Battle rules. Tune these after playtests and log changes in the dev book.
 const MONSTER_MAX_HP := 5
@@ -22,6 +26,8 @@ const SHIELD_SECONDS := 15.0       # time to answer a Shield question
 const XP_PER_FULL_HIT := 10
 const XP_CRITICAL_BONUS := 10
 const XP_PER_STREAK_STEP := 5
+const XP_POLISHED_BONUS := 5       # a hit with no spelling or grammar mistakes
+const MAX_NAME_LENGTH := 30
 const MAX_SPELL_LENGTH := 200
 
 const MONSTER_NAMES := {"cinder_hog": "Cinder Hog", "frost_gnawer": "Frost Gnawer", "lantern_thief": "Lantern Thief"}
@@ -32,14 +38,23 @@ const MONSTER_COLORS := {
 }
 const EFFECT_COLORS := {"fire": Color(1.0, 0.45, 0.1), "light": Color(1.0, 0.95, 0.5), "water": Color(0.25, 0.55, 1.0)}
 
-enum State { READING, GRADING, RESOLVING, DEFENDING, WON, LOST }
+## Word banks for the "Name your spell!" suggestions.
+const NAME_STARTS := {
+	"water": ["Tidal", "Rainstorm", "Torrent", "Splash", "Bubble", "Downpour", "Riptide"],
+	"fire": ["Ember", "Blaze", "Inferno", "Flame", "Scorch", "Sunfire", "Kindle"],
+	"light": ["Radiant", "Sunbeam", "Glimmer", "Dazzle", "Starlight", "Lumen", "Beacon"],
+	"none": ["Mystic", "Arcane", "Wild", "Brave", "Clever"],
+}
+const NAME_ENDS := ["Surge", "Blast", "Burst", "Strike", "Spiral", "Barrage", "Nova", "Charm", "Shield", "Wave", "Flare", "Bolt"]
+
+enum State { READING, GRADING, RESOLVING, NAMING, DEFENDING, WON, LOST }
 
 var state := State.READING
 var encounter: Dictionary = {}
 var monster_hp := MONSTER_MAX_HP
 var hearts := GameState.MAX_HEARTS
 var previous_spells: Array = []
-var used_clues: Array = []       # clues that already landed a full hit this battle
+var used_clues: Array[int] = []  # key clues (by number) that already landed a full hit this battle
 var fizzles := 0
 var streak := 0                  # full hits in a row
 
@@ -77,6 +92,15 @@ var shield_time_left := 0.0
 @onready var end_panel: PanelContainer = %EndPanel
 @onready var end_label: Label = %EndLabel
 @onready var again_button: Button = %AgainButton
+@onready var spellbook_button: Button = %SpellbookButton
+@onready var end_spellbook_button: Button = %EndSpellbookButton
+@onready var clue_count_label: Label = %ClueCountLabel
+@onready var name_panel: PanelContainer = %NamePanel
+@onready var name_polished: Label = %NamePolished
+@onready var name_choice_buttons: Array[Button] = [%NameChoice1, %NameChoice2, %NameChoice3]
+@onready var name_input: LineEdit = %NameInput
+@onready var save_name_button: Button = %SaveNameButton
+@onready var spellbook: PanelContainer = %Spellbook
 
 var _monster_start: Vector3
 var _camera_start: Vector3
@@ -94,6 +118,15 @@ func _ready() -> void:
 	spell_input.text_changed.connect(_limit_spell_length)
 	for button in choice_buttons:
 		button.pressed.connect(_on_choice_pressed.bind(button))
+	for button in name_choice_buttons:
+		button.pressed.connect(func(): _finish_naming(button.text))
+	name_input.max_length = MAX_NAME_LENGTH
+	name_input.text_submitted.connect(_finish_naming)
+	name_input.text_changed.connect(func(t): save_name_button.disabled = t.strip_edges().is_empty())
+	save_name_button.pressed.connect(func(): _finish_naming(name_input.text))
+	spellbook_button.pressed.connect(open_spellbook)
+	end_spellbook_button.pressed.connect(open_spellbook)
+	spellbook.closed.connect(_on_spellbook_closed)
 	start_battle()
 
 
@@ -109,7 +142,11 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- battle flow
 
 func start_battle() -> void:
-	encounter = EncounterBank.pick(monster_id, reading_level)
+	if encounter_override != "":
+		encounter = EncounterBank.get_by_id(encounter_override)
+		monster_id = encounter.get("monster", monster_id)
+	else:
+		encounter = EncounterBank.pick(monster_id, reading_level)
 	if encounter.is_empty():
 		feedback_label.text = "No encounters found for \"%s\". Check data/encounters/." % monster_id
 		cast_button.disabled = true
@@ -141,6 +178,8 @@ func start_battle() -> void:
 	spell_input.placeholder_text = "Write your spell: what it does and why it works."
 	feedback_label.text = "Read the Field Guide, then write your spell. Tip: use Clue Hunt to charge it!"
 	shield_panel.hide()
+	name_panel.hide()
+	spellbook.hide()
 	crit_label.hide()
 	end_panel.hide()
 	_start_turn()
@@ -188,16 +227,18 @@ func _resolve(result: Dictionary, spell: String) -> void:
 	# Rule: a full hit needs a clue you haven't used yet (unless you've used them all).
 	var clue = result.get("clue_used")
 	var new_clue := false
-	if outcome == "full_hit" and _clue_already_used(clue):
+	var clue_index := _key_clue_index(str(clue)) if clue != null else -1
+	if outcome == "full_hit" and _clue_already_used(clue_index):
 		outcome = "partial_hit"
-		message = "You already used that clue! Find a different one in the Field Guide for full power."
+		message = "You already used that clue! There's another clue %s of the Field Guide." % _where_is_unused_clue()
 	elif outcome == "full_hit":
 		new_clue = true
-		if clue != null:
-			used_clues.append(_normalize(str(clue)))
+		if clue_index >= 0 and not used_clues.has(clue_index):
+			used_clues.append(clue_index)
 
 	var damage: int = DAMAGE.get(outcome, 0)
 	var critical := false
+	var polished := false
 	if outcome != "fizzle" and charged:
 		damage += CHARGE_BONUS
 		critical = outcome == "full_hit" and new_clue
@@ -217,14 +258,18 @@ func _resolve(result: Dictionary, spell: String) -> void:
 		if outcome == "full_hit":
 			streak += 1
 			GameState.xp += XP_PER_FULL_HIT + XP_PER_STREAK_STEP * (streak - 1)
-			GameState.add_to_spellbook(spell, monster_id, clue)
 		else:
 			streak = 0
 		if critical:
 			GameState.xp += XP_CRITICAL_BONUS
 			message = "CRITICAL HIT! " + message
+		# Mistakes never lower damage. A spell with none earns a bonus instead.
+		polished = result.has("mistakes") and result["mistakes"].is_empty() and not result.get("offline", false)
+		if polished:
+			GameState.xp += XP_POLISHED_BONUS
+			message += " Polished! +%d XP" % XP_POLISHED_BONUS
 		feedback_label.text = message
-		await _cast_animation(result.get("spell_effect", "none"), critical)
+		await _cast_animation(result.get("spell_effect", "none"), critical or polished)
 		monster_hp = maxi(monster_hp - damage, 0)
 		_update_hud()
 		if critical:
@@ -234,6 +279,8 @@ func _resolve(result: Dictionary, spell: String) -> void:
 
 	spell_input.text = ""
 	_update_hud()
+	if outcome != "fizzle":
+		await _name_spell(result, spell, outcome, clue, polished)
 	if monster_hp <= 0:
 		await _win()
 		return
@@ -250,6 +297,8 @@ func _win() -> void:
 	vanish.tween_property(monster, "scale", Vector3.ZERO, 0.6)
 	await vanish.finished
 	monster.hide()
+	feedback_label.text = "Victory! The village is safe from the %s." % monster_name_label.text
+	GameState.save_spellbook()
 	end_label.text = "You defeated the %s!\nXP: %d" % [monster_name_label.text, GameState.xp]
 	again_button.text = "Battle again"
 	end_panel.show()
@@ -257,6 +306,7 @@ func _win() -> void:
 
 func _lose() -> void:
 	_set_state(State.LOST)
+	feedback_label.text = "The %s was too strong this time. Rest up and try again!" % monster_name_label.text
 	end_label.text = "Out of energy!\nYou head home to recharge."
 	again_button.text = "Try again"
 	reading_level = maxi(reading_level - 1, 1)  # rematch with an easier passage
@@ -277,6 +327,9 @@ func _on_sentence_clicked(meta) -> void:
 	if not hunting or state != State.READING:
 		return
 	var index := int(str(meta))
+	if used_clues.has(_key_clue_index(sentences[index])):
+		feedback_label.text = "You already used that clue! Tap a different one."
+		return  # doesn't use up the Clue Hunt
 	hunting = false
 	hunt_used = true
 	if _is_key_clue(sentences[index]):
@@ -298,6 +351,8 @@ func _render_passage() -> void:
 		var s := sentences[i]
 		if hunting:
 			parts.append("[url=%d]%s[/url]" % [i, s])
+		elif used_clues.has(_key_clue_index(s)):
+			parts.append("[bgcolor=#cfe8c4]%s[/bgcolor]" % s)
 		elif i == found_sentence:
 			parts.append("[bgcolor=#ffe28a]%s[/bgcolor]" % s)
 		else:
@@ -316,12 +371,34 @@ func _split_sentences(passage: String) -> PackedStringArray:
 
 
 func _is_key_clue(sentence: String) -> bool:
-	var s := _normalize(sentence)
-	for clue in encounter.get("key_clues", []):
-		var c := _normalize(str(clue))
-		if s == c or s.contains(c) or c.contains(s):
-			return true
-	return false
+	return _key_clue_index(sentence) >= 0
+
+
+## Which key clue (0, 1, 2...) this text is, or -1 if it isn't one.
+func _key_clue_index(text: String) -> int:
+	var t := _normalize(text)
+	if t.is_empty():
+		return -1
+	var key_clues: Array = encounter.get("key_clues", [])
+	for i in key_clues.size():
+		var c := _normalize(str(key_clues[i]))
+		if t == c or t.contains(c) or c.contains(t):
+			return i
+	return -1
+
+
+## "near the beginning", "in the middle" or "near the end": where an unused key clue is.
+func _where_is_unused_clue() -> String:
+	for i in sentences.size():
+		var k := _key_clue_index(sentences[i])
+		if k >= 0 and not used_clues.has(k):
+			var spot := float(i) / maxi(sentences.size() - 1, 1)
+			if spot < 0.34:
+				return "near the beginning"
+			elif spot < 0.67:
+				return "in the middle"
+			return "near the end"
+	return "somewhere"
 
 
 # ---------------------------------------------------------------- monster turn and shield
@@ -406,6 +483,7 @@ func _set_state(new_state: State) -> void:
 	cast_button.disabled = not reading
 	cast_button.text = "Casting..." if state == State.GRADING else "Cast"
 	clue_hunt_button.disabled = not reading or hunt_used or charged
+	spellbook_button.disabled = state not in [State.READING, State.WON, State.LOST]
 
 
 func _update_hud() -> void:
@@ -415,6 +493,7 @@ func _update_hud() -> void:
 	streak_label.visible = streak >= 2
 	streak_label.text = "Streak x%d" % streak
 	charge_label.visible = charged
+	clue_count_label.text = "Clues used: %d / %d" % [used_clues.size(), encounter.get("key_clues", []).size()]
 
 
 # ---------------------------------------------------------------- rules: repeats and clues
@@ -436,13 +515,12 @@ func _is_repeat(spell: String) -> bool:
 
 
 ## A full hit needs a clue you haven't used yet, unless you've used them all.
-func _clue_already_used(clue) -> bool:
-	if clue == null or used_clues.is_empty():
+func _clue_already_used(clue_index: int) -> bool:
+	if clue_index < 0 or used_clues.is_empty():
 		return false
-	var key_clues: Array = encounter.get("key_clues", [])
-	if used_clues.size() >= key_clues.size():
+	if used_clues.size() >= encounter.get("key_clues", []).size():
 		return false
-	return used_clues.has(_normalize(str(clue)))
+	return used_clues.has(clue_index)
 
 
 func _normalize(text: String) -> String:
@@ -455,6 +533,81 @@ func _word_set(text: String) -> Dictionary:
 	for w in _normalize(text).split(" ", false):
 		found[w] = true
 	return found
+
+
+# ---------------------------------------------------------------- naming spells and the spellbook
+
+func _name_spell(result: Dictionary, spell: String, outcome: String, clue, polished: bool) -> void:
+	var names := _suggest_names(spell, str(result.get("spell_effect", "none")))
+	for i in name_choice_buttons.size():
+		name_choice_buttons[i].text = names[i]
+	name_input.text = ""
+	save_name_button.disabled = true
+	name_polished.visible = polished
+	var result_message := feedback_label.text
+	name_panel.show()
+	_set_state(State.NAMING)
+	name_choice_buttons[0].grab_focus()
+
+	var spell_name: String = await spell_named
+	name_panel.hide()
+	GameState.add_to_spellbook({
+		"name": spell_name,
+		"spell": spell,
+		"monster": monster_id,
+		"monster_name": monster_name_label.text,
+		"encounter_id": encounter.get("id", ""),
+		"outcome": outcome,
+		"clue": clue,
+		"mistakes": result.get("mistakes", []),
+		"strength": result.get("strength", ""),
+		"next_step": result.get("next_step", ""),
+		"polished": polished,
+	})
+	feedback_label.text = "Saved \"%s\" to your Spellbook! %s" % [spell_name, result_message]
+	_set_state(State.RESOLVING)
+
+
+func _finish_naming(spell_name: String) -> void:
+	spell_name = spell_name.strip_edges().left(MAX_NAME_LENGTH)
+	if state != State.NAMING or spell_name.is_empty():
+		return
+	spell_named.emit(spell_name)
+
+
+## Three made-up names. One uses a counter word from the spell itself, like "Stream Surge".
+func _suggest_names(spell: String, effect: String) -> Array:
+	var starts: Array = NAME_STARTS.get(effect, NAME_STARTS["none"]).duplicate()
+	starts.shuffle()
+	var ends: Array = NAME_ENDS.duplicate()
+	ends.shuffle()
+	var spell_words := _word_set(spell)
+	for word in encounter.get("accepted_counters", []):
+		if spell_words.has(str(word)):
+			starts.push_front(str(word).capitalize())
+			break
+	var names: Array = []
+	for start in starts:
+		var end: String = ends[names.size()]
+		if start.to_lower().contains(end.to_lower()):
+			end = ends[ends.size() - 1 - names.size()]
+		var spell_name := "%s %s" % [start, end]
+		if not names.has(spell_name):
+			names.append(spell_name)
+		if names.size() == 3:
+			break
+	return names
+
+
+func open_spellbook() -> void:
+	if state not in [State.READING, State.WON, State.LOST]:
+		return
+	spellbook.open()
+
+
+func _on_spellbook_closed() -> void:
+	if state == State.READING:
+		spell_input.grab_focus()
 
 
 # ---------------------------------------------------------------- input

@@ -9,7 +9,7 @@
   "level": 2,
   "variant": 1,
   "pattern_breaker": false,
-  "passage": "Every night this week, the Frost Gnawer has crept into the farm fields and chewed the crops until they froze solid. By morning, the pumpkins look like blue glass. The farmers tried throwing buckets of water at it, but the water turned to ice the moment it touched the creature. Strangely, the Gnawer never goes near the bakery, where the ovens glow all night long. And on sunny days, the frozen crops thaw by noon.",
+  "passage": "Every night this week, the Frost Gnawer has crept into the farm fields and chewed the crops until they froze solid. By morning, the pumpkins look like blue glass. The farmers tried throwing buckets of water at it, but the water turned to ice the moment it touched the creature. When one farmer lit a campfire at the edge of the field, the Gnawer hissed and backed away. Strangely, the Gnawer never goes near the bakery, where the ovens glow all night long. And on sunny days, the frozen crops thaw by noon.",
   "task_type": "protect",
   "task_prompt": "The Frost Gnawer is creeping toward the last field of pumpkins! Write a spell to stop it before the crops freeze. Use the Field Guide to explain why your spell will work.",
   "accepted_counters": [
@@ -22,9 +22,11 @@
     "sunshine",
     "flame",
     "lava",
-    "hot"
+    "hot",
+    "campfire"
   ],
   "key_clues": [
+    "When one farmer lit a campfire at the edge of the field, the Gnawer hissed and backed away.",
     "Strangely, the Gnawer never goes near the bakery, where the ovens glow all night long.",
     "And on sunny days, the frozen crops thaw by noon."
   ],
@@ -46,11 +48,12 @@
     "hot": "fire",
     "sun": "light",
     "sunlight": "light",
-    "sunshine": "light"
+    "sunshine": "light",
+    "campfire": "fire"
   },
   "hints": [
     "Which place in the village does the Gnawer stay away from?",
-    "What do the bakery and sunny days have in common?"
+    "What do the campfire, the bakery and sunny days have in common?"
   ],
   "sentence_starter": "My spell uses ___ because the Field Guide says ___.",
   "status": "draft",

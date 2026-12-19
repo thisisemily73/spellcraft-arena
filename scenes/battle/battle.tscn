@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://boefohusapb6"]
 
 [ext_resource type="Script" uid="uid://brsmhjmn5i6bx" path="res://scripts/battle/battle_controller.gd" id="1_battle"]
+[ext_resource type="PackedScene" path="res://scenes/ui/spellbook.tscn" id="2_book"]
 
 [sub_resource type="Environment" id="Env_sky"]
 background_mode = 1
@@ -51,17 +52,6 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[sub_resource type="StyleBoxFlat" id="Style_end"]
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 24.0
-bg_color = Color(0.15, 0.12, 0.22, 0.95)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
 [sub_resource type="StyleBoxFlat" id="Style_shield"]
 content_margin_left = 24.0
 content_margin_top = 18.0
@@ -78,8 +68,36 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxFlat" id="Style_end"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.15, 0.12, 0.22, 0.95)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Style_name"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+bg_color = Color(0.2, 0.12, 0.3, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.82, 0.35, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [node name="Battle" type="Node3D" unique_id=1869135011]
 script = ExtResource("1_battle")
+reading_level = 2
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1564200030]
 environment = SubResource("Env_sky")
@@ -113,6 +131,12 @@ offset_right = 720.0
 offset_bottom = 60.0
 theme_override_constants/separation = 24
 
+[node name="SpellbookButton" type="Button" parent="UI/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Spellbook"
+
 [node name="HeartsLabel" type="Label" parent="UI/TopBar" unique_id=388545371]
 unique_name_in_owner = true
 layout_mode = 2
@@ -140,7 +164,7 @@ max_value = 4.0
 value = 4.0
 show_percentage = false
 
-[node name="StreakLabel" type="Label" parent="UI/TopBar"]
+[node name="StreakLabel" type="Label" parent="UI/TopBar" unique_id=1113064064]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -150,7 +174,7 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 text = "Streak x2"
 
-[node name="ChargeLabel" type="Label" parent="UI/TopBar"]
+[node name="ChargeLabel" type="Label" parent="UI/TopBar" unique_id=2014424621]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -190,7 +214,7 @@ theme_override_font_sizes/normal_font_size = 20
 bbcode_enabled = true
 text = "The passage appears here."
 
-[node name="GuideButtons" type="HBoxContainer" parent="UI/FieldGuidePanel/VBox"]
+[node name="GuideButtons" type="HBoxContainer" parent="UI/FieldGuidePanel/VBox" unique_id=717333023]
 layout_mode = 2
 theme_override_constants/separation = 12
 
@@ -200,11 +224,20 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Read aloud"
 
-[node name="ClueHuntButton" type="Button" parent="UI/FieldGuidePanel/VBox/GuideButtons"]
+[node name="ClueHuntButton" type="Button" parent="UI/FieldGuidePanel/VBox/GuideButtons" unique_id=252220589]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Clue Hunt"
+
+[node name="ClueCountLabel" type="Label" parent="UI/FieldGuidePanel/VBox/GuideButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.3, 0.18, 0.06, 1)
+theme_override_font_sizes/font_size = 18
+text = "Clues used: 0 / 3"
+horizontal_alignment = 2
 
 [node name="BottomBar" type="VBoxContainer" parent="UI" unique_id=1563716325]
 anchors_preset = -1
@@ -257,7 +290,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Cast"
 
-[node name="ShieldPanel" type="PanelContainer" parent="UI"]
+[node name="ShieldPanel" type="PanelContainer" parent="UI" unique_id=1525679986]
 unique_name_in_owner = true
 visible = false
 anchors_preset = -1
@@ -267,11 +300,11 @@ anchor_right = 0.58
 anchor_bottom = 0.62
 theme_override_styles/panel = SubResource("Style_shield")
 
-[node name="VBox" type="VBoxContainer" parent="UI/ShieldPanel"]
+[node name="VBox" type="VBoxContainer" parent="UI/ShieldPanel" unique_id=781449889]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ShieldTitle" type="Label" parent="UI/ShieldPanel/VBox"]
+[node name="ShieldTitle" type="Label" parent="UI/ShieldPanel/VBox" unique_id=1433501882]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.4, 1)
@@ -279,32 +312,32 @@ theme_override_font_sizes/font_size = 20
 text = "The monster attacks! Answer to raise your shield!"
 autowrap_mode = 3
 
-[node name="ShieldQuestion" type="Label" parent="UI/ShieldPanel/VBox"]
+[node name="ShieldQuestion" type="Label" parent="UI/ShieldPanel/VBox" unique_id=2013684946]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Question?"
 autowrap_mode = 3
 
-[node name="ChoiceA" type="Button" parent="UI/ShieldPanel/VBox"]
+[node name="ChoiceA" type="Button" parent="UI/ShieldPanel/VBox" unique_id=53436551]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Choice A"
 
-[node name="ChoiceB" type="Button" parent="UI/ShieldPanel/VBox"]
+[node name="ChoiceB" type="Button" parent="UI/ShieldPanel/VBox" unique_id=18704233]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Choice B"
 
-[node name="ChoiceC" type="Button" parent="UI/ShieldPanel/VBox"]
+[node name="ChoiceC" type="Button" parent="UI/ShieldPanel/VBox" unique_id=1960698259]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Choice C"
 
-[node name="ShieldTimer" type="ProgressBar" parent="UI/ShieldPanel/VBox"]
+[node name="ShieldTimer" type="ProgressBar" parent="UI/ShieldPanel/VBox" unique_id=666304876]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
@@ -312,7 +345,79 @@ max_value = 15.0
 value = 15.0
 show_percentage = false
 
-[node name="CritLabel" type="Label" parent="UI"]
+[node name="NamePanel" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = -1
+anchor_left = 0.04
+anchor_top = 0.14
+anchor_right = 0.58
+anchor_bottom = 0.62
+theme_override_styles/panel = SubResource("Style_name")
+
+[node name="VBox" type="VBoxContainer" parent="UI/NamePanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="NameTitle" type="Label" parent="UI/NamePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_override_font_sizes/font_size = 32
+text = "Name your spell!"
+horizontal_alignment = 1
+
+[node name="NamePolished" type="Label" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 1, 0.7, 1)
+theme_override_font_sizes/font_size = 20
+text = "Polished! No mistakes found."
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="UI/NamePanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Pick a name, or make up your own."
+horizontal_alignment = 1
+
+[node name="NameChoice1" type="Button" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Name 1"
+
+[node name="NameChoice2" type="Button" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Name 2"
+
+[node name="NameChoice3" type="Button" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Name 3"
+
+[node name="CustomRow" type="HBoxContainer" parent="UI/NamePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NameInput" type="LineEdit" parent="UI/NamePanel/VBox/CustomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+placeholder_text = "Type your own name"
+
+[node name="SaveNameButton" type="Button" parent="UI/NamePanel/VBox/CustomRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+disabled = true
+text = "Save"
+
+[node name="CritLabel" type="Label" parent="UI" unique_id=28938517]
 unique_name_in_owner = true
 visible = false
 anchors_preset = -1
@@ -331,11 +436,11 @@ vertical_alignment = 1
 [node name="EndPanel" type="PanelContainer" parent="UI" unique_id=1451769001]
 unique_name_in_owner = true
 visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
+anchors_preset = -1
+anchor_left = 0.3
+anchor_top = 0.38
+anchor_right = 0.3
+anchor_bottom = 0.38
 offset_left = -260.0
 offset_top = -110.0
 offset_right = 260.0
@@ -363,3 +468,14 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 22
 text = "Battle again"
+
+[node name="EndSpellbookButton" type="Button" parent="UI/EndPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+text = "Open Spellbook"
+
+[node name="Spellbook" parent="UI" instance=ExtResource("2_book")]
+unique_name_in_owner = true
+visible = false
