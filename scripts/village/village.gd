@@ -160,7 +160,12 @@ func _paint_zones() -> void:
 
 func _show_village_saved() -> void:
 	busy = true
-	%SavedLabel.text = "The village is saved!\nAll three monsters are gone and the colors are back.\nXP: %d   Spells in your Spellbook: %d" % [GameState.xp, GameState.spellbook.size()]
+	var reward := ""
+	if GameState.pages < GameState.BIG_BOOK_PAGES:
+		GameState.pages = GameState.BIG_BOOK_PAGES
+		GameState.save_game()
+		reward = "\nReward: your Spellbook grew to %d pages!" % GameState.pages
+	%SavedLabel.text = "The village is saved!\nAll three monsters are gone and the colors are back.\nXP: %d   Spells in your Spellbook: %d%s" % [GameState.xp, GameState.spellbook.size(), reward]
 	saved_panel.show()
 
 

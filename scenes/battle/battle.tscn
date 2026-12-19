@@ -381,11 +381,25 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="NameTitle" type="Label" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
 theme_override_font_sizes/font_size = 32
 text = "Name your spell!"
 horizontal_alignment = 1
+
+[node name="SaveInfo" type="Label" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Pages used: 0 / 8"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SaveChoices" type="VBoxContainer" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="NamePolished" type="Label" parent="UI/NamePanel/VBox"]
 unique_name_in_owner = true
@@ -396,6 +410,7 @@ text = "Polished! No mistakes found."
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Pick a name, or make up your own."
@@ -420,6 +435,7 @@ theme_override_font_sizes/font_size = 22
 text = "Name 3"
 
 [node name="CustomRow" type="HBoxContainer" parent="UI/NamePanel/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 

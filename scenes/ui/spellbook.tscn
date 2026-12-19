@@ -44,6 +44,7 @@ theme_override_constants/separation = 16
 
 [node name="Header" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
+theme_override_constants/separation = 24
 
 [node name="Title" type="Label" parent="VBox/Header"]
 layout_mode = 2
@@ -51,6 +52,13 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.3, 0.18, 0.4, 1)
 theme_override_font_sizes/font_size = 34
 text = "My Spellbook"
+
+[node name="PagesLabel" type="Label" parent="VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.18, 0.4, 1)
+theme_override_font_sizes/font_size = 20
+text = "Pages: 0 / 8"
 
 [node name="CloseButton" type="Button" parent="VBox/Header"]
 unique_name_in_owner = true
@@ -70,7 +78,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_styles/panel = SubResource("Style_list")
 
-[node name="Detail" type="RichTextLabel" parent="VBox/Body"]
+[node name="Right" type="VBoxContainer" parent="VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Detail" type="RichTextLabel" parent="VBox/Body/Right"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -81,3 +94,53 @@ theme_override_font_sizes/bold_font_size = 20
 theme_override_font_sizes/italics_font_size = 20
 bbcode_enabled = true
 text = ""
+
+[node name="RewriteButton" type="Button" parent="VBox/Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 20
+text = "Rewrite to upgrade"
+
+[node name="RewriteBox" type="VBoxContainer" parent="VBox/Body/Right"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RewriteHelp" type="Label" parent="VBox/Body/Right/RewriteBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.18, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "Fix your mistakes or make your reason stronger. If the new version is better, the spell levels up!"
+autowrap_mode = 3
+
+[node name="RewriteInput" type="TextEdit" parent="VBox/Body/Right/RewriteBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+wrap_mode = 1
+
+[node name="RewriteRow" type="HBoxContainer" parent="VBox/Body/Right/RewriteBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RewriteCast" type="Button" parent="VBox/Body/Right/RewriteBox/RewriteRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Check my rewrite"
+
+[node name="RewriteCancel" type="Button" parent="VBox/Body/Right/RewriteBox/RewriteRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Cancel"
+
+[node name="RewriteFeedback" type="Label" parent="VBox/Body/Right/RewriteBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.1, 0.08, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3

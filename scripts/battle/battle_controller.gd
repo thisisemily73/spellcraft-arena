@@ -13,6 +13,7 @@ extends Node3D
 
 signal shield_answered(correct: bool)
 signal spell_named(spell_name: String)
+signal save_chosen(choice: Dictionary)   # {"kind": "new"/"upgrade"/"replace"/"skip", "index": page}
 
 @export var monster_id := "cinder_hog"
 @export_range(1, 3) var reading_level := 1
@@ -113,6 +114,10 @@ var shield_time_left := 0.0
 @onready var name_choice_buttons: Array[Button] = [%NameChoice1, %NameChoice2, %NameChoice3]
 @onready var name_input: LineEdit = %NameInput
 @onready var save_name_button: Button = %SaveNameButton
+@onready var name_title: Label = %NameTitle
+@onready var save_info: Label = %SaveInfo
+@onready var save_choices: VBoxContainer = %SaveChoices
+@onready var naming_widgets: Array[Control] = [%NamePolished, %Hint, %NameChoice1, %NameChoice2, %NameChoice3, %CustomRow]
 @onready var spellbook: PanelContainer = %Spellbook
 
 var _hp_fill: StyleBoxFlat        # the player's HP bar color (green, red when low)
@@ -237,6 +242,15 @@ func cast() -> void:
 	charging.kill()
 	player.scale = Vector3.ONE
 	previous_spells.append(spell)
+	GameState.log_writing({
+		"spell": spell,
+		"monster": monster_id,
+		"encounter_id": encounter.get("id", ""),
+		"outcome": result.get("outcome", ""),
+		"scores": [result.get("counters_weakness"), result.get("uses_passage"), result.get("complete_thought")],
+		"mistakes": result.get("mistakes", []),
+		"offline": result.get("offline", false),
+	})
 	await _resolve(result, spell)
 
 
@@ -303,7 +317,7 @@ func _resolve(result: Dictionary, spell: String) -> void:
 	spell_input.text = ""
 	_update_hud()
 	if outcome != "fizzle":
-		await _name_spell(result, spell, outcome, clue, polished)
+		await _save_spell(result, spell, outcome, clue, polished)
 	if monster_hp <= 0:
 		await _win()
 		return
@@ -596,23 +610,16 @@ func _word_set(text: String) -> Dictionary:
 
 # ---------------------------------------------------------------- naming spells and the spellbook
 
-func _name_spell(result: Dictionary, spell: String, outcome: String, clue, polished: bool) -> void:
-	var names := _suggest_names(spell, str(result.get("spell_effect", "none")))
-	for i in name_choice_buttons.size():
-		name_choice_buttons[i].text = names[i]
-	name_input.text = ""
-	save_name_button.disabled = true
-	name_polished.visible = polished
+## After a hit: keep the spell on a new page, upgrade a spell of the same element,
+## replace a page when the book is full, or don't save it.
+func _save_spell(result: Dictionary, spell: String, outcome: String, clue, polished: bool) -> void:
 	var result_message := feedback_label.text
-	name_panel.show()
-	_set_state(State.NAMING)
-	name_choice_buttons[0].grab_focus()
-
-	var spell_name: String = await spell_named
-	name_panel.hide()
-	GameState.add_to_spellbook({
-		"name": spell_name,
+	var element := str(result.get("spell_effect", "none"))
+	if element == "none":
+		element = GameState.GUESS_ELEMENT.get(monster_id, "none")
+	var writing := {
 		"spell": spell,
+		"element": element,
 		"monster": monster_id,
 		"monster_name": monster_name_label.text,
 		"encounter_id": encounter.get("id", ""),
@@ -622,9 +629,97 @@ func _name_spell(result: Dictionary, spell: String, outcome: String, clue, polis
 		"strength": result.get("strength", ""),
 		"next_step": result.get("next_step", ""),
 		"polished": polished,
-	})
-	feedback_label.text = "Saved \"%s\" to your Spellbook! %s" % [spell_name, result_message]
+	}
+	var power := GameState.spell_power(outcome, polished)
+
+	_set_state(State.NAMING)
+	name_panel.show()
+	var choice := await _ask_save_choice(element, power, clue)
+	var message := ""
+	match choice["kind"]:
+		"upgrade":
+			var entry: Dictionary = GameState.spellbook[choice["index"]]
+			GameState.upgrade_spell(choice["index"], writing)
+			message = "%s leveled up to Lv %d!" % [entry["name"], entry["level"]]
+		"new", "replace":
+			var spell_name := await _ask_name(spell, element, polished)
+			writing["name"] = spell_name
+			if choice["kind"] == "new":
+				GameState.add_to_spellbook(writing)
+			else:
+				GameState.replace_spell(choice["index"], writing)
+			message = "Saved \"%s\" to your Spellbook!" % spell_name
+		_:
+			message = "Spell not saved."
+	name_panel.hide()
+	feedback_label.text = "%s %s" % [message, result_message]
 	_set_state(State.RESOLVING)
+
+
+## Shows the save options as buttons and waits for one.
+func _ask_save_choice(element: String, power: int, clue, replacing := false) -> Dictionary:
+	for child in save_choices.get_children():
+		child.queue_free()
+	for w in naming_widgets:
+		w.hide()
+	save_choices.show()
+	save_info.show()
+	var book := GameState.spellbook
+	save_info.text = "Pages used: %d / %d" % [book.size(), GameState.pages]
+
+	if replacing:
+		name_title.text = "Which page do you want to replace?"
+		for i in book.size():
+			_add_choice("%s (Lv %d)" % [book[i]["name"], int(book[i].get("level", 1))], {"kind": "replace", "index": i})
+		_add_choice("Back", {"kind": "back"})
+	else:
+		name_title.text = "Save your spell?"
+		if GameState.has_free_page():
+			_add_choice("New page", {"kind": "new"})
+		for i in book.size():
+			if str(book[i].get("element", "")) != element:
+				continue
+			var level := int(book[i].get("level", 1))
+			var blocker := GameState.upgrade_blocker(i, power, clue)
+			if blocker == "":
+				_add_choice("Upgrade %s (Lv %d to Lv %d)" % [book[i]["name"], level, level + 1], {"kind": "upgrade", "index": i})
+			else:
+				_add_choice("%s (Lv %d): %s" % [book[i]["name"], level, blocker], {}, true)
+		if not GameState.has_free_page():
+			_add_choice("Replace a page...", {"kind": "pick_replace"})
+		_add_choice("Don't save", {"kind": "skip"})
+
+	var choice: Dictionary = await save_chosen
+	if choice["kind"] == "pick_replace":
+		return await _ask_save_choice(element, power, clue, true)
+	if choice["kind"] == "back":
+		return await _ask_save_choice(element, power, clue, false)
+	return choice
+
+
+func _add_choice(text: String, choice: Dictionary, disabled := false) -> void:
+	var button := Button.new()
+	button.text = text
+	button.disabled = disabled
+	button.add_theme_font_size_override("font_size", 20)
+	button.pressed.connect(func(): save_chosen.emit(choice))
+	save_choices.add_child(button)
+
+
+func _ask_name(spell: String, element: String, polished: bool) -> String:
+	save_choices.hide()
+	save_info.hide()
+	name_title.text = "Name your spell!"
+	for w in naming_widgets:
+		w.show()
+	%NamePolished.visible = polished
+	var names := _suggest_names(spell, element)
+	for i in name_choice_buttons.size():
+		name_choice_buttons[i].text = names[i]
+	name_input.text = ""
+	save_name_button.disabled = true
+	name_choice_buttons[0].grab_focus()
+	return await spell_named
 
 
 func _finish_naming(spell_name: String) -> void:
