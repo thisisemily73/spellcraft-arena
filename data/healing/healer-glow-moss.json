@@ -1,0 +1,34 @@
+{
+  "id": "healer-glow-moss",
+  "title": "Glow Moss",
+  "passage": "Inside the healer's hut, the walls are covered in glow moss. The moss gives off a soft yellow light, so the hut is never completely dark. The healer says the light helps tired travelers rest. Glow moss needs to be sprayed with water every evening. If it dries out, its light fades until it looks like ordinary gray moss.",
+  "questions": [
+    {
+      "question": "What color is the light from glow moss?",
+      "choices": [
+        "Soft yellow",
+        "Bright purple",
+        "Deep blue"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What does glow moss need every evening?",
+      "choices": [
+        "To be sprayed with water",
+        "To be put in the sun",
+        "To be cut short"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What happens if glow moss dries out?",
+      "choices": [
+        "Its light fades and it looks like gray moss",
+        "It grows twice as big",
+        "It turns into a flower"
+      ],
+      "answer": 0
+    }
+  ]
+}

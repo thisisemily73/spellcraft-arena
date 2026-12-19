@@ -1,0 +1,780 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village/village.gd" id="1_village"]
+[ext_resource type="Script" path="res://scripts/village/player.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/village/wandering_monster.gd" id="3_monster"]
+[ext_resource type="PackedScene" path="res://scenes/ui/spellbook.tscn" id="4_book"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.62, 0.56, 0.72, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.85, 0.9, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(60, 1, 60)
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+size = Vector2(44, 44)
+
+[sub_resource type="StandardMaterial3D" id="GroundMat"]
+albedo_color = Color(0.5, 0.48, 0.55, 1)
+
+[sub_resource type="StandardMaterial3D" id="ForestMat"]
+albedo_color = Color(0.33, 0.18, 0.45, 1)
+
+[sub_resource type="CylinderMesh" id="ZoneMesh_cinder_hog"]
+top_radius = 4.5
+bottom_radius = 4.5
+height = 0.04
+
+[sub_resource type="StandardMaterial3D" id="ZoneMat_cinder_hog"]
+albedo_color = Color(0.4, 0.36, 0.47, 1)
+
+[sub_resource type="CylinderMesh" id="ZoneMesh_frost_gnawer"]
+top_radius = 5.5
+bottom_radius = 5.5
+height = 0.04
+
+[sub_resource type="StandardMaterial3D" id="ZoneMat_frost_gnawer"]
+albedo_color = Color(0.4, 0.36, 0.47, 1)
+
+[sub_resource type="CylinderMesh" id="ZoneMesh_lantern_thief"]
+top_radius = 4.5
+bottom_radius = 4.5
+height = 0.04
+
+[sub_resource type="StandardMaterial3D" id="ZoneMat_lantern_thief"]
+albedo_color = Color(0.4, 0.36, 0.47, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Home"]
+albedo_color = Color(0.85, 0.72, 0.55, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Home"]
+size = Vector3(4, 2.5, 4)
+material = SubResource("Mat_Home")
+
+[sub_resource type="BoxShape3D" id="Shape_Home"]
+size = Vector3(4, 2.5, 4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_HealerHut"]
+albedo_color = Color(0.55, 0.8, 0.6, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_HealerHut"]
+size = Vector3(4, 2.5, 4)
+material = SubResource("Mat_HealerHut")
+
+[sub_resource type="BoxShape3D" id="Shape_HealerHut"]
+size = Vector3(4, 2.5, 4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_FlowerShop"]
+albedo_color = Color(0.95, 0.62, 0.76, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_FlowerShop"]
+size = Vector3(5, 2.5, 3.5)
+material = SubResource("Mat_FlowerShop")
+
+[sub_resource type="BoxShape3D" id="Shape_FlowerShop"]
+size = Vector3(5, 2.5, 3.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Bakery"]
+albedo_color = Color(0.8, 0.55, 0.35, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Bakery"]
+size = Vector3(5, 3, 4)
+material = SubResource("Mat_Bakery")
+
+[sub_resource type="BoxShape3D" id="Shape_Bakery"]
+size = Vector3(5, 3, 4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Fountain"]
+albedo_color = Color(0.55, 0.65, 0.8, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_Fountain"]
+top_radius = 1.5
+bottom_radius = 1.5
+height = 1
+material = SubResource("Mat_Fountain")
+
+[sub_resource type="BoxShape3D" id="Shape_Fountain"]
+size = Vector3(3, 1, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_ForestNorth"]
+size = Vector3(44, 4, 2)
+material = SubResource("ForestMat")
+
+[sub_resource type="BoxShape3D" id="Shape_ForestNorth"]
+size = Vector3(44, 4, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_ForestSouth"]
+size = Vector3(44, 1.5, 2)
+material = SubResource("ForestMat")
+
+[sub_resource type="BoxShape3D" id="Shape_ForestSouth"]
+size = Vector3(44, 1.5, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_ForestWest"]
+size = Vector3(2, 4, 44)
+material = SubResource("ForestMat")
+
+[sub_resource type="BoxShape3D" id="Shape_ForestWest"]
+size = Vector3(2, 4, 44)
+
+[sub_resource type="BoxMesh" id="Mesh_ForestEast"]
+size = Vector3(2, 4, 44)
+material = SubResource("ForestMat")
+
+[sub_resource type="BoxShape3D" id="Shape_ForestEast"]
+size = Vector3(2, 4, 44)
+
+[sub_resource type="StandardMaterial3D" id="FieldMat"]
+albedo_color = Color(0.45, 0.33, 0.22, 1)
+
+[sub_resource type="PlaneMesh" id="FieldMesh"]
+size = Vector2(9, 5)
+material = SubResource("FieldMat")
+
+[sub_resource type="StandardMaterial3D" id="PumpkinMat"]
+albedo_color = Color(0.95, 0.55, 0.15, 1)
+
+[sub_resource type="SphereMesh" id="PumpkinMesh"]
+radius = 0.35
+height = 0.55
+material = SubResource("PumpkinMat")
+
+[sub_resource type="BoxShape3D" id="HealerSpotShape"]
+size = Vector3(3, 2, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="MatMat"]
+albedo_color = Color(0.85, 0.95, 0.7, 1)
+
+[sub_resource type="PlaneMesh" id="MatMesh"]
+size = Vector2(3, 1.6)
+material = SubResource("MatMat")
+
+[sub_resource type="CapsuleShape3D" id="PlayerShape"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="PlayerMat"]
+albedo_color = Color(0.25, 0.5, 0.85, 1)
+
+[sub_resource type="CapsuleMesh" id="PlayerMesh"]
+radius = 0.4
+height = 1.8
+material = SubResource("PlayerMat")
+
+[sub_resource type="StandardMaterial3D" id="NoseMat"]
+albedo_color = Color(1, 0.9, 0.4, 1)
+
+[sub_resource type="BoxMesh" id="NoseMesh"]
+size = Vector3(0.3, 0.2, 0.3)
+material = SubResource("NoseMat")
+
+[sub_resource type="SphereShape3D" id="TouchShape"]
+radius = 1.0
+
+[sub_resource type="StandardMaterial3D" id="MonsterMat_cinder_hog"]
+albedo_color = Color(0.85, 0.32, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="MonsterMesh_cinder_hog"]
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("MonsterMat_cinder_hog")
+
+[sub_resource type="StandardMaterial3D" id="MonsterMat_frost_gnawer"]
+albedo_color = Color(0.55, 0.8, 1.0, 1)
+
+[sub_resource type="SphereMesh" id="MonsterMesh_frost_gnawer"]
+radius = 0.65
+height = 1.3
+material = SubResource("MonsterMat_frost_gnawer")
+
+[sub_resource type="StandardMaterial3D" id="MonsterMat_lantern_thief"]
+albedo_color = Color(0.3, 0.18, 0.45, 1)
+
+[sub_resource type="PrismMesh" id="MonsterMesh_lantern_thief"]
+size = Vector3(1.1, 1.3, 1.1)
+material = SubResource("MonsterMat_lantern_thief")
+
+[sub_resource type="StyleBoxFlat" id="Style_healer"]
+content_margin_left = 28.0
+content_margin_top = 22.400000000000002
+content_margin_right = 28.0
+content_margin_bottom = 22.400000000000002
+bg_color = Color(0.98, 0.95, 0.86, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.4, 0.65, 0.45, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="Style_saved"]
+content_margin_left = 28.0
+content_margin_top = 22.400000000000002
+content_margin_right = 28.0
+content_margin_bottom = 22.400000000000002
+bg_color = Color(0.15, 0.12, 0.22, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.82, 0.35, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="Village" type="Node3D"]
+script = ExtResource("1_village")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8775826, -0.3755469, 0.2980157, 0, 0.62161, 0.7833269, -0.4794255, -0.687434, 0.545514, 0, 10, 0)
+light_energy = 1.1
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, -12, 15, 25.6)
+fov = 55.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+surface_material_override/0 = SubResource("GroundMat")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, -0.5, 0)
+shape = SubResource("GroundShape")
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="cinder_hog" type="MeshInstance3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 9, 0.02, 5)
+mesh = SubResource("ZoneMesh_cinder_hog")
+surface_material_override/0 = SubResource("ZoneMat_cinder_hog")
+
+[node name="frost_gnawer" type="MeshInstance3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -1, 0.02, -11)
+mesh = SubResource("ZoneMesh_frost_gnawer")
+surface_material_override/0 = SubResource("ZoneMat_frost_gnawer")
+
+[node name="lantern_thief" type="MeshInstance3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 2, 0.02, 1)
+mesh = SubResource("ZoneMesh_lantern_thief")
+surface_material_override/0 = SubResource("ZoneMat_lantern_thief")
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Home" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -12, 1.25, 9)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/Home"]
+mesh = SubResource("Mesh_Home")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/Home"]
+shape = SubResource("Shape_Home")
+
+[node name="Sign" type="Label3D" parent="Buildings/Home"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 2.05, 0)
+billboard = 1
+text = "Home"
+font_size = 56
+outline_size = 12
+modulate = Color(1, 1, 1, 1)
+pixel_size = 0.012
+
+[node name="HealerHut" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -13, 1.25, -5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/HealerHut"]
+mesh = SubResource("Mesh_HealerHut")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/HealerHut"]
+shape = SubResource("Shape_HealerHut")
+
+[node name="Sign" type="Label3D" parent="Buildings/HealerHut"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 2.05, 0)
+billboard = 1
+text = "Healer"
+font_size = 56
+outline_size = 12
+modulate = Color(1, 1, 1, 1)
+pixel_size = 0.012
+
+[node name="FlowerShop" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 10, 1.25, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/FlowerShop"]
+mesh = SubResource("Mesh_FlowerShop")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/FlowerShop"]
+shape = SubResource("Shape_FlowerShop")
+
+[node name="Sign" type="Label3D" parent="Buildings/FlowerShop"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 2.05, 0)
+billboard = 1
+text = "Flower Shop"
+font_size = 56
+outline_size = 12
+modulate = Color(1, 1, 1, 1)
+pixel_size = 0.012
+
+[node name="Bakery" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 12, 1.5, -9)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/Bakery"]
+mesh = SubResource("Mesh_Bakery")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/Bakery"]
+shape = SubResource("Shape_Bakery")
+
+[node name="Sign" type="Label3D" parent="Buildings/Bakery"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 2.3, 0)
+billboard = 1
+text = "Bakery"
+font_size = 56
+outline_size = 12
+modulate = Color(1, 1, 1, 1)
+pixel_size = 0.012
+
+[node name="Fountain" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/Fountain"]
+mesh = SubResource("Mesh_Fountain")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/Fountain"]
+shape = SubResource("Shape_Fountain")
+
+[node name="Sign" type="Label3D" parent="Buildings/Fountain"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 1.3, 0)
+billboard = 1
+text = "Fountain"
+font_size = 56
+outline_size = 12
+modulate = Color(1, 1, 1, 1)
+pixel_size = 0.012
+
+[node name="ForestNorth" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 2, -21)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/ForestNorth"]
+mesh = SubResource("Mesh_ForestNorth")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/ForestNorth"]
+shape = SubResource("Shape_ForestNorth")
+
+[node name="ForestSouth" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.75, 21)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/ForestSouth"]
+mesh = SubResource("Mesh_ForestSouth")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/ForestSouth"]
+shape = SubResource("Shape_ForestSouth")
+
+[node name="ForestWest" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -21, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/ForestWest"]
+mesh = SubResource("Mesh_ForestWest")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/ForestWest"]
+shape = SubResource("Shape_ForestWest")
+
+[node name="ForestEast" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 21, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Buildings/ForestEast"]
+mesh = SubResource("Mesh_ForestEast")
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/ForestEast"]
+shape = SubResource("Shape_ForestEast")
+
+[node name="ForestSign" type="Label3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 5, -20)
+billboard = 1
+text = "Corrupted Forest"
+font_size = 72
+outline_size = 14
+modulate = Color(0.85, 0.7, 1, 1)
+pixel_size = 0.012
+
+[node name="PumpkinField" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -1, 0.03, -15)
+
+[node name="Soil" type="MeshInstance3D" parent="PumpkinField"]
+mesh = SubResource("FieldMesh")
+
+[node name="Pumpkin1" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -3, 0.25, -1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin2" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -3, 0.25, 0)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin3" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -3, 0.25, 1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin4" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -1.5, 0.25, -1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin5" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -1.5, 0.25, 0)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin6" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -1.5, 0.25, 1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin7" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.25, -1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin8" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.25, 0)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin9" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.25, 1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin10" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 1.5, 0.25, -1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin11" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 1.5, 0.25, 0)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin12" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 1.5, 0.25, 1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin13" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 3, 0.25, -1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin14" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 3, 0.25, 0)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Pumpkin15" type="MeshInstance3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 3, 0.25, 1.4)
+mesh = SubResource("PumpkinMesh")
+
+[node name="Sign" type="Label3D" parent="PumpkinField"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 1.6, -2.8)
+billboard = 1
+text = "Pumpkin Fields"
+font_size = 56
+outline_size = 12
+pixel_size = 0.012
+
+[node name="HealerSpot" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -13, 1, -2.3)
+
+[node name="Shape" type="CollisionShape3D" parent="HealerSpot"]
+shape = SubResource("HealerSpotShape")
+
+[node name="Doormat" type="MeshInstance3D" parent="HealerSpot"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, -0.96, 0)
+mesh = SubResource("MatMesh")
+
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -12, 0, 13)
+script = ExtResource("2_player")
+
+[node name="Shape" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.9, 0)
+shape = SubResource("PlayerShape")
+
+[node name="Body" type="MeshInstance3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.9, 0)
+mesh = SubResource("PlayerMesh")
+
+[node name="Nose" type="MeshInstance3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 1.3, 0.4)
+mesh = SubResource("NoseMesh")
+
+[node name="Monsters" type="Node3D" parent="."]
+
+[node name="CinderHog" type="Node3D" parent="Monsters"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 9, 0, 5)
+script = ExtResource("3_monster")
+monster_id = "cinder_hog"
+reading_level = 1
+place_name = "the flower shop"
+
+[node name="Body" type="MeshInstance3D" parent="Monsters/CinderHog"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.7, 0)
+mesh = SubResource("MonsterMesh_cinder_hog")
+
+[node name="NameLabel" type="Label3D" parent="Monsters/CinderHog"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 1.9, 0)
+billboard = 1
+text = "Cinder Hog"
+font_size = 48
+outline_size = 10
+modulate = Color(1, 0.85, 0.85, 1)
+pixel_size = 0.012
+
+[node name="TouchArea" type="Area3D" parent="Monsters/CinderHog"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.8, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Monsters/CinderHog/TouchArea"]
+shape = SubResource("TouchShape")
+
+[node name="FrostGnawer" type="Node3D" parent="Monsters"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, -1, 0, -10)
+script = ExtResource("3_monster")
+monster_id = "frost_gnawer"
+reading_level = 2
+place_name = "the pumpkin fields"
+
+[node name="Body" type="MeshInstance3D" parent="Monsters/FrostGnawer"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.7, 0)
+mesh = SubResource("MonsterMesh_frost_gnawer")
+
+[node name="NameLabel" type="Label3D" parent="Monsters/FrostGnawer"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 1.9, 0)
+billboard = 1
+text = "Frost Gnawer"
+font_size = 48
+outline_size = 10
+modulate = Color(1, 0.85, 0.85, 1)
+pixel_size = 0.012
+
+[node name="TouchArea" type="Area3D" parent="Monsters/FrostGnawer"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.8, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Monsters/FrostGnawer/TouchArea"]
+shape = SubResource("TouchShape")
+
+[node name="LanternThief" type="Node3D" parent="Monsters"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 3, 0, 3)
+script = ExtResource("3_monster")
+monster_id = "lantern_thief"
+reading_level = 2
+place_name = "the village square"
+
+[node name="Body" type="MeshInstance3D" parent="Monsters/LanternThief"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.7, 0)
+mesh = SubResource("MonsterMesh_lantern_thief")
+
+[node name="NameLabel" type="Label3D" parent="Monsters/LanternThief"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 1.9, 0)
+billboard = 1
+text = "Lantern Thief"
+font_size = 48
+outline_size = 10
+modulate = Color(1, 0.85, 0.85, 1)
+pixel_size = 0.012
+
+[node name="TouchArea" type="Area3D" parent="Monsters/LanternThief"]
+transform = Transform3D(1, 0, 0, 0, 1.000000, -0.000000, 0, 0.000000, 1.000000, 0, 0.8, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Monsters/LanternThief/TouchArea"]
+shape = SubResource("TouchShape")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="HBoxContainer" parent="UI"]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 900.0
+offset_bottom = 60.0
+theme_override_constants/separation = 24
+
+[node name="SpellbookButton" type="Button" parent="UI/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Spellbook"
+
+[node name="XPLabel" type="Label" parent="UI/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "XP: 0"
+
+[node name="StatusLabel" type="Label" parent="UI/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Healthy"
+
+[node name="MessageLabel" type="Label" parent="UI"]
+unique_name_in_owner = true
+anchors_preset = -1
+anchor_left = 0.1
+anchor_top = 0.82
+anchor_right = 0.9
+anchor_bottom = 0.92
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HelpLabel" type="Label" parent="UI"]
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -44.0
+offset_right = 700.0
+offset_bottom = -12.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Move: WASD or arrow keys, or click where to walk"
+
+[node name="HealerPanel" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = -1
+anchor_left = 0.15
+anchor_top = 0.08
+anchor_right = 0.85
+anchor_bottom = 0.92
+theme_override_styles/panel = SubResource("Style_healer")
+
+[node name="VBox" type="VBoxContainer" parent="UI/HealerPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HealerTitle" type="Label" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.45, 0.25, 1)
+theme_override_font_sizes/font_size = 30
+text = "The Healer's Hut"
+
+[node name="Intro" type="Label" parent="UI/HealerPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.1, 0.08, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+text = "\"Sit down and read this while I make you some tea. Then tell me what you remember.\""
+
+[node name="HealerPassage" type="Label" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.13, 0.1, 0.08, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+text = "Passage"
+
+[node name="HealerReadAloud" type="Button" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 18
+text = "Read aloud"
+
+[node name="HealerQuestion" type="Label" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.15, 0.4, 1)
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+text = "Question?"
+
+[node name="HealerChoiceA" type="Button" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Choice A"
+
+[node name="HealerChoiceB" type="Button" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Choice B"
+
+[node name="HealerChoiceC" type="Button" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Choice C"
+
+[node name="HealerFeedback" type="Label" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.45, 0.25, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+text = ""
+
+[node name="HealerClose" type="Button" parent="UI/HealerPanel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+text = "Thank you!"
+
+[node name="SavedPanel" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.4
+anchor_right = 0.5
+anchor_bottom = 0.4
+offset_left = -300.0
+offset_top = -130.0
+offset_right = 300.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Style_saved")
+
+[node name="VBox" type="VBoxContainer" parent="UI/SavedPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="SavedLabel" type="Label" parent="UI/SavedPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "The village is saved!"
+
+[node name="KeepButton" type="Button" parent="UI/SavedPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+text = "Keep exploring"
+
+[node name="RestartButton" type="Button" parent="UI/SavedPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "Play the demo again"
+
+[node name="Spellbook" parent="UI" instance=ExtResource("4_book")]
+unique_name_in_owner = true
+visible = false

@@ -1,0 +1,34 @@
+{
+  "id": "healer-first-healer",
+  "title": "The First Healer",
+  "passage": "Long ago, before the forest turned purple, a girl named Mira found a hurt fox near the river. She wrapped its paw in a soft cloth and gave it water every morning. After a week, the fox could run again. People in the village started bringing Mira their sick animals, and later their sick friends. That is how the island got its first healer's hut.",
+  "questions": [
+    {
+      "question": "Where did Mira find the hurt fox?",
+      "choices": [
+        "Near the river",
+        "In the bakery",
+        "On the cliffs"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "How long did it take for the fox to run again?",
+      "choices": [
+        "A week",
+        "One day",
+        "A whole year"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "Why did the island get a healer's hut?",
+      "choices": [
+        "People kept bringing Mira the sick and hurt",
+        "The fox built it",
+        "The baker needed a new oven"
+      ],
+      "answer": 0
+    }
+  ]
+}

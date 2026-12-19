@@ -8,7 +8,8 @@ extends Node3D
 ##   3. Name it: after a hit, the player names the spell and it's saved to their Spellbook.
 ##   4. Monster's turn: it attacks, and a Shield question appears. Answer right to block it.
 ##
-## Pick the monster and level in the Inspector (click the Battle node), then press F6.
+## From the village: the monster you bumped into is read from GameState.pending_battle.
+## For testing on its own: pick the monster and level in the Inspector (click the Battle node), then press F6.
 
 signal shield_answered(correct: bool)
 signal spell_named(spell_name: String)
@@ -23,11 +24,17 @@ const MONSTER_MAX_HP := 5
 const DAMAGE := {"full_hit": 2, "partial_hit": 1, "fizzle": 0}
 const CHARGE_BONUS := 1            # extra damage from a successful Clue Hunt
 const SHIELD_SECONDS := 15.0       # time to answer a Shield question
+const PLAYER_MAX_HP := 100
+const ATTACK_DAMAGE := 30          # monster hits you: wrong Shield answer or too slow
+const BLOCKED_DAMAGE := 10         # a blocked attack still stings a little
+const ENRAGED_MULTIPLIER := 1.5    # after you fizzle, the monster's next attack is stronger
+const LOW_HP := 30                 # the HP bar turns red below this
 const XP_PER_FULL_HIT := 10
 const XP_CRITICAL_BONUS := 10
 const XP_PER_STREAK_STEP := 5
 const XP_POLISHED_BONUS := 5       # a hit with no spelling or grammar mistakes
 const MAX_NAME_LENGTH := 30
+const VILLAGE_SCENE := "res://scenes/village/village.tscn"
 const MAX_SPELL_LENGTH := 200
 
 const MONSTER_NAMES := {"cinder_hog": "Cinder Hog", "frost_gnawer": "Frost Gnawer", "lantern_thief": "Lantern Thief"}
@@ -52,7 +59,9 @@ enum State { READING, GRADING, RESOLVING, NAMING, DEFENDING, WON, LOST }
 var state := State.READING
 var encounter: Dictionary = {}
 var monster_hp := MONSTER_MAX_HP
-var hearts := GameState.MAX_HEARTS
+var player_hp := PLAYER_MAX_HP
+var enraged := false             # you fizzled, so the next attack is stronger
+var turn_hint := ""              # a fizzle hint to keep showing after the monster's turn
 var previous_spells: Array = []
 var used_clues: Array[int] = []  # key clues (by number) that already landed a full hit this battle
 var fizzles := 0
@@ -64,14 +73,18 @@ var hunt_used := false           # one Clue Hunt per turn
 var charged := false             # next spell gets CHARGE_BONUS
 var found_sentence := -1         # sentence highlighted after a good hunt
 
+var from_village := false         # started by bumping into a monster in the village
+
 var shield_queue: Array = []
 var shield_correct_text := ""
+var shield_prefix := ""          # "Too slow!" when time ran out
 var shield_time_left := 0.0
 
 @onready var camera: Camera3D = $Camera3D
 @onready var player: MeshInstance3D = $Player
 @onready var monster: MeshInstance3D = $Monster
-@onready var hearts_label: Label = %HeartsLabel
+@onready var player_hp_label: Label = %PlayerHPLabel
+@onready var player_hp_bar: ProgressBar = %PlayerHP
 @onready var monster_name_label: Label = %MonsterName
 @onready var monster_hp_bar: ProgressBar = %MonsterHP
 @onready var streak_label: Label = %StreakLabel
@@ -102,6 +115,7 @@ var shield_time_left := 0.0
 @onready var save_name_button: Button = %SaveNameButton
 @onready var spellbook: PanelContainer = %Spellbook
 
+var _hp_fill: StyleBoxFlat        # the player's HP bar color (green, red when low)
 var _monster_start: Vector3
 var _camera_start: Vector3
 
@@ -113,7 +127,7 @@ func _ready() -> void:
 	read_aloud_button.pressed.connect(read_aloud)
 	clue_hunt_button.pressed.connect(start_clue_hunt)
 	passage_text.meta_clicked.connect(_on_sentence_clicked)
-	again_button.pressed.connect(start_battle)
+	again_button.pressed.connect(_on_again_pressed)
 	spell_input.gui_input.connect(_on_spell_input_gui_input)
 	spell_input.text_changed.connect(_limit_spell_length)
 	for button in choice_buttons:
@@ -127,6 +141,11 @@ func _ready() -> void:
 	spellbook_button.pressed.connect(open_spellbook)
 	end_spellbook_button.pressed.connect(open_spellbook)
 	spellbook.closed.connect(_on_spellbook_closed)
+	if not GameState.pending_battle.is_empty():
+		from_village = true
+		monster_id = GameState.pending_battle["monster_id"]
+		reading_level = int(GameState.pending_battle.get("reading_level", reading_level))
+		encounter_override = ""
 	start_battle()
 
 
@@ -154,7 +173,9 @@ func start_battle() -> void:
 	print("Battle: ", encounter["id"])
 
 	monster_hp = MONSTER_MAX_HP
-	hearts = GameState.MAX_HEARTS
+	player_hp = PLAYER_MAX_HP
+	enraged = false
+	turn_hint = ""
 	previous_spells.clear()
 	used_clues.clear()
 	fizzles = 0
@@ -250,6 +271,8 @@ func _resolve(result: Dictionary, spell: String) -> void:
 		var hints: Array = encounter.get("hints", [])
 		if not hints.is_empty():
 			message = hints[mini(fizzles - 1, hints.size() - 1)]
+		enraged = true
+		turn_hint = message
 		if fizzles >= 2:
 			spell_input.placeholder_text = encounter.get("sentence_starter", "My spell uses ___ because the Field Guide says ___.")
 		feedback_label.text = message
@@ -285,7 +308,7 @@ func _resolve(result: Dictionary, spell: String) -> void:
 		await _win()
 		return
 	await _monster_turn()
-	if hearts <= 0:
+	if player_hp <= 0:
 		_lose()
 	else:
 		_start_turn()
@@ -298,19 +321,41 @@ func _win() -> void:
 	await vanish.finished
 	monster.hide()
 	feedback_label.text = "Victory! The village is safe from the %s." % monster_name_label.text
-	GameState.save_spellbook()
 	end_label.text = "You defeated the %s!\nXP: %d" % [monster_name_label.text, GameState.xp]
-	again_button.text = "Battle again"
+	if from_village:
+		if not GameState.healed_zones.has(monster_id):
+			GameState.healed_zones.append(monster_id)
+		GameState.last_battle = {"monster_id": monster_id, "result": "won"}
+		again_button.text = "Back to the village"
+	else:
+		again_button.text = "Battle again"
+	GameState.save_game()
 	end_panel.show()
 
 
 func _lose() -> void:
 	_set_state(State.LOST)
-	feedback_label.text = "The %s was too strong this time. Rest up and try again!" % monster_name_label.text
-	end_label.text = "Out of energy!\nYou head home to recharge."
-	again_button.text = "Try again"
+	feedback_label.text = "The %s was too strong this time." % monster_name_label.text
 	reading_level = maxi(reading_level - 1, 1)  # rematch with an easier passage
+	if from_village:
+		end_label.text = "You got away, but you're seriously injured!\nVisit the healer before you fight again."
+		again_button.text = "Back to the village"
+		GameState.injured = true
+		GameState.monster_levels[monster_id] = reading_level
+		GameState.last_battle = {"monster_id": monster_id, "result": "lost"}
+		GameState.save_game()
+	else:
+		end_label.text = "Out of energy!\nYou head home to recharge."
+		again_button.text = "Try again"
 	end_panel.show()
+
+
+func _on_again_pressed() -> void:
+	if from_village:
+		GameState.pending_battle = {}
+		get_tree().change_scene_to_file(VILLAGE_SCENE)
+	else:
+		start_battle()
 
 
 # ---------------------------------------------------------------- clue hunt
@@ -427,7 +472,10 @@ func _monster_turn() -> void:
 			button.set_meta("correct", choices[i]["correct"])
 			button.disabled = false
 	shield_correct_text = question["choices"][int(question["answer"])]
-	shield_title.text = "The %s attacks! Answer to raise your shield!" % monster_name_label.text
+	if enraged:
+		shield_title.text = "Your fizzle made the %s ENRAGED! Answer to raise your shield!" % monster_name_label.text
+	else:
+		shield_title.text = "The %s attacks! Answer to raise your shield!" % monster_name_label.text
 	shield_question.text = question["question"]
 	shield_timer_bar.max_value = SHIELD_SECONDS
 	shield_time_left = SHIELD_SECONDS
@@ -436,12 +484,20 @@ func _monster_turn() -> void:
 
 	var blocked: bool = await shield_answered
 	shield_panel.hide()
+	var hurt := BLOCKED_DAMAGE if blocked else ATTACK_DAMAGE
+	if enraged:
+		hurt = int(round(hurt * ENRAGED_MULTIPLIER))
+	enraged = false
 	if blocked:
-		await _monster_attack(true)
+		feedback_label.text = "Blocked! The attack only did %d damage." % hurt
 	else:
-		await _monster_attack(false)
-		hearts -= 1
-		_update_hud()
+		feedback_label.text = ("%s Ouch! -%d HP. The answer was: %s" % [shield_prefix, hurt, shield_correct_text]).strip_edges()
+	if turn_hint != "":
+		feedback_label.text += "\nHint: " + turn_hint
+		turn_hint = ""
+	await _monster_attack(blocked)
+	player_hp = maxi(player_hp - hurt, 0)
+	_update_hud()
 	monster.scale = Vector3.ONE
 
 
@@ -457,10 +513,7 @@ func _finish_shield(correct: bool, prefix: String) -> void:
 	_set_state(State.RESOLVING)
 	for b in choice_buttons:
 		b.disabled = true
-	if correct:
-		feedback_label.text = "Blocked! Your shield held."
-	else:
-		feedback_label.text = ("%s Ouch! The answer was: %s" % [prefix, shield_correct_text]).strip_edges()
+	shield_prefix = prefix
 	shield_answered.emit(correct)
 
 
@@ -487,7 +540,13 @@ func _set_state(new_state: State) -> void:
 
 
 func _update_hud() -> void:
-	hearts_label.text = "Hearts: %d / %d" % [hearts, GameState.MAX_HEARTS]
+	player_hp_label.text = "You %d" % player_hp
+	player_hp_bar.max_value = PLAYER_MAX_HP
+	player_hp_bar.value = player_hp
+	if _hp_fill == null:
+		_hp_fill = player_hp_bar.get_theme_stylebox("fill").duplicate()
+		player_hp_bar.add_theme_stylebox_override("fill", _hp_fill)
+	_hp_fill.bg_color = Color(0.85, 0.22, 0.2) if player_hp < LOW_HP else Color(0.3, 0.75, 0.35)
 	monster_hp_bar.max_value = MONSTER_MAX_HP
 	monster_hp_bar.value = monster_hp
 	streak_label.visible = streak >= 2

@@ -1,0 +1,34 @@
+{
+  "id": "healer-moonleaf",
+  "title": "The Moonleaf Tea",
+  "passage": "The village healer keeps a jar of moonleaf by her window. Moonleaf only grows on the tall cliffs at the north end of the island. Its leaves are silver on one side and green on the other. When the healer drops three leaves into hot water, the tea turns pale blue. Anyone who drinks it slowly feels warm, calm, and strong again.",
+  "questions": [
+    {
+      "question": "Where does moonleaf grow?",
+      "choices": [
+        "On the tall cliffs at the north end of the island",
+        "In the pumpkin fields",
+        "Next to the fountain"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "What color does the tea turn?",
+      "choices": [
+        "Pale blue",
+        "Bright red",
+        "Dark green"
+      ],
+      "answer": 0
+    },
+    {
+      "question": "How should you drink the tea?",
+      "choices": [
+        "Slowly",
+        "As fast as you can",
+        "Only at night"
+      ],
+      "answer": 0
+    }
+  ]
+}
