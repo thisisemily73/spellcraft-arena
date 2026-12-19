@@ -97,6 +97,62 @@ def copied_from_passage(spell: str, passage: str) -> bool:
     return (" " + " ".join(spell_words) + " ") in passage_text
 
 
+# Words kids use to give a reason, including common misspellings of "because".
+REASON_WORDS = re.compile(
+    r"\b(because|becuz|becuse|becaus|becase|beacuse|bcause|cause|cuz|coz|bc|b/c|since|so|says|said)\b"
+    r"|\bthe (field )?guide\b",
+    re.I,
+)
+SKIP_WORDS = set(
+    "a an the it its it's is was were be to of in on at for and or but so as with from that this by "
+    "i my me you your will would can could just only always never every all when then than one ran run runs "
+    "cinder hog hogs frost gnawer lantern thief monster creature".split()
+)
+
+
+def stem(word: str) -> str:
+    """Rough word root, so "puddles" matches "puddle" and "rained" matches "rain"."""
+    for ending in ("ing", "ed", "es", "s"):
+        if word.endswith(ending) and len(word) - len(ending) >= 3:
+            word = word[: -len(ending)]
+            break
+    return word.rstrip("e")
+
+
+def clue_roots(encounter: dict) -> set:
+    roots = set()
+    for clue in encounter["key_clues"]:
+        for w in words(clue):
+            if w not in SKIP_WORDS and len(w) > 2:
+                roots.add(stem(w))
+    return roots
+
+
+def reason_rules(result: dict, encounter: dict, spell: str) -> list:
+    """Two checks the small model gets wrong, done in code instead:
+    1. A reason in the kid's own words that points at a clue ("because it doesn't like the puddles")
+       counts as using the passage, even if the model only gave it a 1.
+    Rule 2 runs after fix_math (see no_why_cap)."""
+    notes = []
+    match = REASON_WORDS.search(spell)
+    if (match and result["counters_weakness"] == 2 and result["complete_thought"] == 2
+            and result["uses_passage"] == 1):
+        found = {stem(w) for w in words(spell[match.end():])} & clue_roots(encounter)
+        if found:
+            result["uses_passage"] = 2
+            notes.append(f"reason points at a clue ({', '.join(sorted(found))}), so uses_passage raised to 2")
+    return notes
+
+
+def no_why_cap(result: dict, spell: str) -> list:
+    """2. A full hit needs a reason word (because, cuz, so, the guide says...).
+    The model sometimes gives full marks to "make it rain" or "oven heat spell"."""
+    if result["outcome"] == "full_hit" and not REASON_WORDS.search(spell):
+        result["outcome"] = "partial_hit"
+        return ["no reason word (because, so, cuz...), so capped at partial_hit"]
+    return []
+
+
 def check_mistakes(result: dict, spell: str) -> list[str]:
     """Keep only mistakes the model really copied from the spell. Small models sometimes
     'find' a mistake that isn't there; the spellbook should never blame a kid for those."""
@@ -167,7 +223,9 @@ def grade(encounter: dict, spell: str, previous: list[str], model: str) -> tuple
     result = json.loads(response.message.content)
     if copied_from_passage(spell, encounter["passage"]) and not result.get("auto_fizzle_reason"):
         result["auto_fizzle_reason"] = "copied from the passage"
-    notes = fix_math(result)
+    notes = reason_rules(result, encounter, spell)
+    notes += fix_math(result)
+    notes += no_why_cap(result, spell)
     notes += check_mistakes(result, spell)
 
     # A spell can only repeat an earlier one if there were earlier spells.

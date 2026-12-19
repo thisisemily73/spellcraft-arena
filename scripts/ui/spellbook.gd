@@ -78,7 +78,9 @@ func _show_entry(index: int) -> void:
 		lines.append("[indent][i]\"%s\"[/i][/indent]" % _safe(str(e["clue"])))
 
 	detail.text = "\n".join(lines)
-	detail.scroll_to_line(0)
+	# Wait until the new text is laid out, then jump back to the top (the name and outcome).
+	await get_tree().process_frame
+	detail.get_v_scroll_bar().value = 0
 
 
 ## Underlines each mistake in red inside the player's own words.
